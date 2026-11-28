@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KFBG Water Monitoring｜嘉道理農場水塘監測</title>
+<link rel="stylesheet" href="/static/availability.css?v=20261117">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0B3732;--ok:#1FA36D;--info:#2E93C9;--r6:#B9A800;
+  --warn:#E69A2D;--crit:#D64B4B;--bg:#EEF5F2;--card:#FFFFFF;
+  --line:#DCE8E3;--text:#12332E;--muted:#5E7A73;--sidebar-w:232px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Noto Sans TC",Arial,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:50;
+  background:var(--primary);color:#EAF4F0;display:flex;align-items:center;gap:16px;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:32px;height:32px;border-radius:8px;background:#12564D;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.brand .logo svg{width:20px;height:20px}
+.brand-name{font-weight:700;font-size:15px;line-height:1.15;white-space:nowrap}
+.brand-name small{display:block;font-weight:400;font-size:11px;opacity:.75}
+.top-status{display:flex;align-items:center;gap:14px;margin-left:auto;font-size:12.5px}
+.gw-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);padding:5px 10px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.crit{background:var(--crit)}
+.sync-time{opacity:.85;white-space:nowrap}
+.lang-btn,.user-btn{background:rgba(255,255,255,.10);border:none;color:#EAF4F0;
+  padding:6px 12px;border-radius:8px;font-size:12.5px}
+.lang-btn:hover,.user-btn:hover{background:rgba(255,255,255,.18)}
+.demo-tag{background:var(--warn);color:#3A2500;font-weight:700;font-size:11.5px;
+  padding:4px 10px;border-radius:999px;white-space:nowrap;display:none}
+
+.sidebar{position:fixed;top:56px;left:0;bottom:0;width:var(--sidebar-w);z-index:40;
+  background:var(--primary);color:#CFE3DC;padding:14px 10px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;
+  font-size:13.5px;margin-bottom:2px;border:none;background:none;color:inherit;width:100%;text-align:left}
+.nav-item svg{width:17px;height:17px;flex:none;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.08)}
+.nav-item.active{background:#1FA36D;color:#fff;font-weight:700}
+.nav-item .zh{flex:1}
+.nav-item .en{font-size:10.5px;opacity:.55}
+
+.main{margin-left:var(--sidebar-w);padding:72px 20px 32px;max-width:1720px}
+.page-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.page-head h1{font-size:21px;font-weight:900;color:var(--primary)}
+.page-head .sub{color:var(--muted);font-size:12.5px}
+
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.sum-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sum-card .lbl{font-size:12px;color:var(--muted);margin-bottom:4px}
+.sum-card .val{font-size:20px;font-weight:900;color:var(--primary);display:flex;align-items:baseline;gap:6px}
+.sum-card .val small{font-size:12px;font-weight:400;color:var(--muted)}
+.stat-ok{color:var(--ok)} .stat-crit{color:var(--crit)} .stat-warn{color:var(--warn)}
+.lora-panel{margin-bottom:16px;min-width:0}
+.lora-head{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lora-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lora-cards.api-visible{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lora-card{background:#F6FAF8;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.lora-card .lbl{font-size:12px;color:var(--muted);margin-bottom:8px}
+.lora-card .detail{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:8px;overflow-wrap:anywhere}
+.lora-scroll{overflow-x:auto}
+.lora-scroll table{min-width:780px}
+.lora-scroll td{line-height:1.65}
+.lora-note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:10px}
+.lora-note.warning{color:#925B0A;background:#FCF1DF;border-radius:8px;padding:8px 10px}
+.lora-name{font-weight:700;overflow-wrap:anywhere}
+@media(max-width:900px){.lora-cards{grid-template-columns:1fr}}
+.sos-panel.panel{margin-bottom:14px;border-top:3px solid #CE4141;min-width:0;padding:12px 14px}
+.sos-panel .lora-head{margin-bottom:8px}
+.sos-item+.sos-item{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.sos-grid{display:grid;grid-template-columns:144px minmax(225px,1fr) minmax(280px,1.2fr);gap:16px;align-items:start}
+.sos-visual{background:#F8FAF8;border:1px solid var(--line);border-radius:10px;padding:4px;text-align:center}
+.sos-device{width:132px;height:126px;margin:auto}
+.sos-device svg{display:block;width:100%;height:100%;overflow:visible}
+.sos-cap-svg{transition:transform .15s ease}
+.sos-device.pressed .sos-cap-svg{transform:translateY(7px)}
+.sos-device.unknown{filter:saturate(.4)}
+.sos-state{font-size:21px;font-weight:900;line-height:1.35;margin:3px 0 5px}
+.sos-state.pressed{color:#B32931}.sos-state.released{color:var(--primary)}
+.sos-meta{display:grid;grid-template-columns:85px minmax(0,1fr);gap:8px;margin:8px 0 5px}
+.sos-meta>div{background:#F6FAF8;border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.sos-meta .lbl{font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.sos-meta .value{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.sos-meta [data-sos-count]{font-size:19px;line-height:1.2}
+.sos-history{height:142px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.sos-history table{min-width:0;white-space:nowrap;font-size:11.5px}
+.sos-history th{position:sticky;top:0;background:#F6FAF8;z-index:1}
+.sos-history td,.sos-history th{padding:5px 8px;font-size:11px}
+.sos-caption{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:4px}
+.sos-history-title{font-size:12px;font-weight:700;margin:0 0 5px}
+.sos-relative{color:var(--muted);text-align:right}
+.sos-new-label{font-size:10px;color:#B32931;background:#FBE9E9;border-radius:5px;padding:2px 5px;margin-left:6px}
+.sos-received [data-sos-count]{animation:sos-count-flash 1.1s ease-out}
+.sos-received:not(.sos-held) .sos-cap-svg{animation:sos-tap .55s ease-out}
+.sos-received .sos-history tbody tr:first-child{animation:sos-count-flash 1.1s ease-out}
+@keyframes sos-tap{0%,100%{transform:translateY(0)}30%,55%{transform:translateY(7px)}}
+@keyframes sos-count-flash{0%,40%{background:#FCE4C2;color:#A52C2C}100%{background:transparent}}
+.lora-panel.panel{padding:11px 14px}
+.lora-card-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lora-panel .lora-card-line .lbl{margin:0}
+.lora-count{font-size:18px;font-weight:900;line-height:1.3}
+.lora-panel .lora-head{margin-bottom:8px}
+.lora-panel .lora-card{padding:7px 10px}
+.lora-panel .lora-card .lbl{font-size:11px;margin-bottom:4px}
+.lora-panel .lora-card .detail{font-size:10.5px;line-height:1.4;margin-top:4px}
+.lora-panel .lora-cards{margin-bottom:8px}
+.lora-panel table.dev td{padding:5px 8px}
+.lora-panel .lora-note{font-size:10.5px;margin-top:5px}
+@media(max-width:1100px){.sos-grid{grid-template-columns:130px minmax(0,1fr)}.sos-history-wrap{grid-column:1/-1}.sos-history{height:112px}}
+@media(max-width:760px){.sos-grid{grid-template-columns:96px minmax(0,1fr);gap:10px}.sos-device{width:88px;height:94px}.sos-state{font-size:18px}.sos-meta{grid-template-columns:1fr}.sos-visual{padding:4px 0}.sos-panel{padding:10px}.sos-meta>div{padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){.sos-received .sos-cap-svg,.sos-received [data-sos-count],.sos-received .sos-history tbody tr:first-child{animation:none}}
+
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.res-card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:16px 18px;position:relative;cursor:pointer;transition:box-shadow .15s;border-top:4px solid var(--info)}
+.res-card:hover{box-shadow:0 4px 18px rgba(11,55,50,.10)}
+.res-card.r6{border-top-color:var(--r6)}
+.res-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.res-head h2{font-size:17px;font-weight:900;color:var(--primary)}
+.res-head .en-name{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.pill.online{background:#E4F5ED;color:#0F7A50}
+.pill.offline{background:#FBE9E9;color:#A83232}
+.pill.alert-warn{background:#FCF1DF;color:#9A6410}
+.reading-summary{display:flex;gap:8px;flex-wrap:wrap;margin:-3px 0 10px;font-size:11px;color:var(--muted)}
+.measurement-indicator{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;vertical-align:middle;white-space:nowrap}
+.measurement-indicator i{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.measurement-indicator.has-reading{color:#1FA36D}
+.measurement-indicator.no-reading{color:#E99A22}
+.measurement-indicator.dot-only{margin-right:5px}
+.reading-time{margin-top:5px;font-size:10.5px;color:var(--muted);line-height:1.6}
+.res-head .upd{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.res-body{display:grid;grid-template-columns:150px 1fr;gap:16px}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tank{width:104px;height:150px;border:2px solid var(--line);border-radius:10px;
+  position:relative;overflow:hidden;background:#F7FBF9}
+.tank .water{position:absolute;left:0;right:0;bottom:0;
+  background:linear-gradient(180deg,#5FB4DF,#2E93C9);transition:height .6s}
+.tank .water::before{content:"";position:absolute;top:0;left:-20%;width:140%;height:8px;
+  background:rgba(255,255,255,.35);border-radius:50%}
+.tank .op-line{position:absolute;left:0;right:0;border-top:1.5px dashed var(--muted);opacity:.55}
+.tank .op-line span{position:absolute;right:3px;top:-14px;font-size:9.5px;color:var(--muted)}
+.gauge .pct{font-size:24px;font-weight:900;color:var(--info)}
+.gauge .pct small{font-size:12px;font-weight:400;color:var(--muted)}
+.gauge .lvl{font-size:12px;color:var(--muted)}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.metric{background:#F6FAF8;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.metric .m-lbl{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.metric .m-val{font-size:17px;font-weight:800;color:var(--primary)}
+.metric .m-val small{font-size:11px;font-weight:400;color:var(--muted);margin-left:3px}
+.metric.wide{grid-column:1/-1}
+.dir-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+.dir-badge.outflow{color:var(--ok)} .dir-badge.stopped{color:var(--muted)}
+.dir-badge.inflow{color:var(--info)} .dir-badge.unknown{color:var(--warn)}
+.no-data{color:var(--muted);font-size:12.5px}
+.trend-up{color:var(--ok)} .trend-down{color:var(--crit)}
+.res-alert-line{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+
+.mid-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{font-size:14.5px;font-weight:900;color:var(--primary);margin-bottom:4px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel .p-note{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.panel h3 .tools{margin-left:auto;display:flex;gap:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:#fff;border:none;padding:5px 12px;font-size:12px;color:var(--muted)}
+.seg button.on{background:var(--primary);color:#fff;font-weight:700}
+.net-wrap{overflow-x:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.lg{width:14px;height:0;border-top:3px solid var(--ok);display:inline-block}
+.lg.future{border-top:3px dashed #9FB4AD}
+.lg-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chart-wrap{position:relative}
+.chart-tip{position:absolute;pointer-events:none;background:var(--primary);color:#fff;
+  font-size:11.5px;padding:7px 10px;border-radius:8px;display:none;z-index:5;
+  white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2);line-height:1.5}
+
+.dev-alert-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+table.dev{width:100%;border-collapse:collapse;font-size:12.5px}
+table.dev th{color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;
+  border-bottom:1px solid var(--line);font-size:11.5px}
+table.dev td{padding:8px;border-bottom:1px solid #EEF3F0;vertical-align:middle}
+table.dev tr:last-child td{border-bottom:none}
+.batt{display:inline-flex;align-items:center;gap:6px}
+.batt .bar{width:36px;height:8px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#F1F6F3}
+.batt .bar i{display:block;height:100%;background:var(--ok)}
+.batt.low .bar i{background:var(--warn)}
+.sig{font-size:11.5px;color:var(--muted)}
+.alert-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #EEF3F0;font-size:12.5px}
+.alert-item:last-child{border-bottom:none}
+.sev{flex:none;width:8px;border-radius:4px}
+.sev.warn{background:var(--warn)} .sev.crit{background:var(--crit)}
+.alert-item .a-main{flex:1}
+.alert-item .a-title{font-weight:700}
+.alert-item .a-meta{color:var(--muted);font-size:11.5px;margin-top:2px}
+.ack{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;align-self:center}
+.ack.yes{background:#E4F5ED;color:#0F7A50}
+.ack.no{background:#FBE9E9;color:#A83232}
+
+.back-btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;
+  font-size:12.5px;color:var(--primary);display:inline-flex;align-items:center;gap:6px}
+.detail-top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.m-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.placeholder{background:var(--card);border:1px dashed var(--line);border-radius:14px;
+  padding:28px;text-align:center;color:var(--muted);font-size:13px;line-height:2}
+.placeholder b{color:var(--primary);display:block;font-size:15px;margin-bottom:6px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--primary);color:#fff;padding:10px 18px;border-radius:10px;
+  font-size:13px;z-index:99;display:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+body.lang-en .nav-item .en{display:none}
+.menu-btn{display:none;background:none;border:none;color:#EAF4F0;padding:4px}
+@media (max-width:1280px){
+  .summary-row{grid-template-columns:repeat(2,1fr)}
+  .mid-grid,.dev-alert-grid{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .res-grid{grid-template-columns:1fr}
+  .detail-top{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:760px){
+  .menu-btn{display:block}
+  .sidebar{transform:translateX(-100%);transition:transform .25s}
+  .sidebar.open{transform:none}
+  .main{margin-left:0;padding:70px 12px 28px}
+  .summary-row{grid-template-columns:repeat(2,1fr)}
+  .brand-name small{display:none}
+  .sync-time{display:none}
+  .res-body{grid-template-columns:1fr}
+  .gauge{flex-direction:row;justify-content:flex-start;gap:16px}
+  .tank{width:84px;height:120px}
+}
+@media (max-width:430px){
+  .topbar{gap:8px;padding:0 10px}
+  .brand{gap:6px}
+  .brand-name{font-size:12px}
+  .brand .logo{width:26px;height:26px}
+  .top-status{gap:6px}
+  .gw-pill{padding:5px}
+  #gwTxt{display:none}
+  .lang-btn{padding:5px 7px}
+  .metric-grid{grid-template-columns:1fr}
+  .detail-top{grid-template-columns:1fr}
+  .page-head h1{font-size:18px}
+  .summary-row{gap:8px}
+  .sum-card .val{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="選單">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7FD8B8" stroke-width="2" stroke-linecap="round">
+        <path d="M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z"/>
+        <path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>
+      </svg>
+    </div>
+    <div class="brand-name">KFBG Water Monitoring<small>嘉道理農場水塘監測</small></div>
+  </div>
+  <span class="demo-tag" id="demoTag">示範數據 Demo Data</span>
+  <div class="top-status">
+    <span class="gw-pill" id="gwPill"><span class="dot ok"></span><span id="gwTxt">—</span></span>
+    <span class="sync-time" id="syncTime">最後同步：--</span>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    <button class="user-btn" onclick="doLogout()">登出</button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar"></nav>
+<main class="main" id="main"><div style="padding:40px;color:var(--muted)">載入中…</div></main>
+<div class="toast" id="toast"></div>
+
+<script src="/static/availability.js?v=20261117"></script>
+<script>
+/* ═════════ API Adapter（取代 Mock，數據來自後端）═════════ */
+const API = {
+  async _get(url,options={}){
+    const r = await fetch(url, {...options,cache:"no-store"});
+    if(r.status===401){ location.href="/login"; throw new Error("401"); }
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  },
+  overview: ()=>API._get("/api/v1/overview"),
+  reservoir: id=>API._get("/api/v1/reservoirs/"+id),
+  trend: range=>API._get("/api/v1/trend?range="+range),
+};
+async function doLogout(){
+  await fetch("/api/v1/logout",{method:"POST"}).catch(()=>{});
+  location.href="/login";
+}
+
+/* ═════════ 共用 ═════════ */
+const $ = s=>document.querySelector(s);
+const DIRS = {
+  outflow:{txt:"流出中",icon:"▶",cls:"outflow"},
+  inflow:{txt:"流入中",icon:"◀",cls:"inflow"},
+  stopped:{txt:"停止",icon:"■",cls:"stopped"},
+  unknown:{txt:"方向未能確認",icon:"?",cls:"unknown"}
+};
+let OV=null, currentPage="overview";
+let LORA_VIEW=null, LORA_PENDING=false;
+let LORA_STREAM=null, LORA_EVENT_AT=0, LORA_HTTP_AT=0;
+const SOS_SEEN=new Map(), SOS_NEW=new Map();
+const SHOW_API_DETAILS=false;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.style.display="block";
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2600);
+}
+
+/* ═════════ 雙語 i18n ═════════ */
+let LANG = localStorage.getItem("kfbg_lang") || "zh";
+const I18N = {
+"配件連線報表":"Connectivity",
+"總覽":"Overview","水網":"Water Network","水塘3號":"Reservoir 3","水塘6號":"Reservoir 6",
+"出水位置":"Outlets","告警":"Alerts","歷史數據":"Historical Data","設備狀態":"Device Health",
+"報表":"Reports","設定":"Settings","嘉道理農場水塘監測":"KFBG Reservoir Monitoring",
+"登出":"Logout","平台接收正常":"Receiving OK","平台接收中斷":"Receiving down",
+"示範數據 Demo Data":"Demo Data","← 返回總覽":"← Back to Overview",
+"總覽 Overview":"Overview","水網 Water Network":"Water Network",
+"出水位置 Reservoirs & Outlets":"Reservoirs & Outlets","告警 Alerts":"Alerts",
+"歷史數據 Historical Data":"Historical Data","設備狀態 Device Health":"Device Health",
+"報表 Reports":"Reports","設定 Settings":"Settings","操作記錄 Audit Log":"Audit Log",
+"水塘3號及6號即時狀態":"Live status of Reservoirs 3 & 6",
+"水塘正常":"Reservoirs OK","未處理告警":"Open alerts","平台接收":"Data receiving",
+"最後接收數據":"Last data received","數據完整率（30日）":"Data availability (30d)",
+"項":"items","分鐘前":"min ago","個":"","水網概覽":"Network overview",
+"已監測管線":"Monitored pipe","未來擴充（未監測）":"Future (unmonitored)",
+"感應器正常":"Sensor OK","未安裝":"Not installed","已監測管線（主要總出水）":"Monitored (main outflow)",
+"供水設計方向（未監測）":"Design flow (unmonitored)","水塘3號系":"Reservoir 3 group","水塘6號系":"Reservoir 6 group",
+"水位及總出水流量趨勢":"Level & outflow trend","24小時":"24h","7日":"7 days","30日":"30 days",
+"設備摘要":"Devices summary","最近告警":"Recent alerts","查看全部":"View all",
+"設備":"Device","位置":"Location","狀態":"Status","電池 / 供電":"Battery / Power","訊號":"Signal",
+"已確認":"Ack'd","未確認":"Open","已解決":"Resolved","全部":"All","已確認（未解決）":"Ack'd (unresolved)",
+"即時流量":"Flow rate","水流方向":"Direction","今日累積出水":"Today's outflow",
+"24小時水位變化":"24h level change","可用儲水量":"Usable volume",
+"未能顯示 — 容量曲線尚未校準":"Unavailable — capacity curve not calibrated",
+"容量曲線尚未校準":"Capacity curve not calibrated","完成水位—容量校準後顯示":"Shown after level–volume calibration",
+"暫無告警":"No alerts","流出中":"Outflow","流入中":"Inflow","停止":"Stopped","方向未能確認":"Unknown",
+"流出":"Out","流入":"In","未知":"Unknown",
+"訪客展示屏 ⤢":"Visitor display ⤢","查看詳情 →":"Details →","訪客展示模式 ⤢":"Visitor display ⤢",
+"水位":"Level","即時流量及方向":"Flow & direction","昨日":"Yesterday","本月":"This month",
+"水位及流量趨勢":"Level & flow trend","設備診斷":"Diagnostics",
+"原始讀數只向管理員及工程師顯示":"Raw readings visible to admins & engineers only",
+"項目":"Item","狀態 / 讀數":"Status / reading","水位感應器":"Level sensor","流量計":"Flow meter",
+"Field Node 電池":"Field Node battery","WiFi 訊號":"WiFi signal","Modbus 錯誤（24h）":"Modbus errors (24h)",
+"最後心跳":"Last heartbeat","上傳路徑":"Uplink path","未有數據":"No data","未有量度":"Not measured",
+"RS485 感應器 → Field Node → 現場 WiFi → 雲端伺服器":"RS485 sensors → Field Node → site network → cloud server",
+"維修記錄":"Maintenance log","暫無維修記錄":"No maintenance records",
+"現場安裝及 Commissioning 後由操作員新增":"Added by operators after installation & commissioning",
+"節點詳情":"Node details","未選擇節點":"No node selected",
+"點擊左圖任何水塘、流量計（F）或分支節點":"Click any reservoir, flow meter (F) or branch on the map",
+"重置":"Reset","方向":"Direction","感應器":"Sensor","說明":"Description","水源":"Source",
+"監測狀態":"Monitoring","備註":"Notes","未安裝流量計":"No flow meter installed",
+"此分類暫無告警":"No alerts in this category","告警列表":"Alert list","確認":"Acknowledge",
+"確認操作會記錄使用者、時間及備註（Audit Log）":"Acknowledgements record user, time and note (audit log)",
+"查詢、圖表及匯出（CSV / XLSX）":"Query, chart and export (CSV / XLSX)","查詢條件":"Query filters",
+"水塘：":"Reservoir:","類型：":"Type:","範圍：":"Range:","粒度：":"Granularity:",
+"流量":"Flow","設備遙測":"Telemetry","今日":"Today","自訂":"Custom","原始":"Raw",
+"每小時":"Hourly","每日":"Daily","查詢":"Query","匯出 CSV":"Export CSV","匯出 XLSX":"Export XLSX",
+"圖表預覽":"Chart preview","數據表":"Data table","上一頁":"Prev","下一頁":"Next",
+"← 上一頁":"← Prev","下一頁 →":"Next →","此範圍內無數據":"No data in this range",
+"時間 (HKT)":"Time (HKT)","水位 mm":"Level mm","水位 %":"Level %","品質/樣本數":"Quality/samples",
+"平均流量 m³/h":"Avg flow m³/h","時段出水量 m³":"Outflow m³","累積正向 m³":"Total fwd m³",
+"電池 %":"Battery %","太陽能 V":"Solar V","充電":"Charging","是":"Yes","否":"No",
+"報表條件":"Report options","日報":"Daily","週報（截至所選日期）":"Weekly (ending selected date)",
+"月報":"Monthly","生成":"Generate","報表結果":"Report result",
+"水塘":"Reservoir","出水量 m³":"Outflow m³","水位開始 %":"Level start %","水位結束 %":"Level end %",
+"水位變化 mm":"Level change mm","最低 %":"Min %","最高 %":"Max %","告警數":"Alerts",
+"日期":"Date","水塘3號 m³":"R3 m³","水塘6號 m³":"R6 m³","合計 m³":"Total m³",
+"月總計":"Month total","日均":"Daily avg",
+"水塘參數":"Reservoir parameters","最低操作水位 mm":"Min operating level mm",
+"最高操作水位 mm":"Max operating level mm","感應器基準 mm":"Sensor reference mm","儲存":"Save",
+"告警門檻":"Alert thresholds","低水位":"Low level","高水位":"High level","低電量":"Low battery",
+"WiFi 訊號弱":"Weak WiFi","離線判定":"Offline after","分鐘":"min","儲存門檻":"Save thresholds",
+"Email 告警通知":"Email notifications","快速套用：":"Presets:","QQ 郵箱":"QQ Mail",
+"SMTP 主機":"SMTP host","帳戶（寄件地址）":"Account (sender)","密碼／授權碼":"Password / app key",
+"寄件人名稱":"Sender name","收件人（逗號分隔多個）":"Recipients (comma-separated)",
+"發送範圍":"Send for","選項":"Options","啟用 Email 通知":"Enable email alerts",
+"恢復時亦通知":"Also notify on recovery","警告及嚴重都發":"Warning & critical","只發嚴重":"Critical only",
+"儲存 Email 設定":"Save email settings","發送測試郵件":"Send test email",
+"使用者管理":"User management","電郵":"Email","名稱":"Name","角色":"Role",
+"重設密碼":"Reset password","刪除":"Delete","新增使用者":"Add user",
+"修改我的密碼":"Change my password","現有密碼":"Current password","新密碼（至少8位）":"New password (min 8)",
+"密碼（至少8位）":"Password (min 8)","更改密碼":"Change password",
+"載入最近100條":"Load latest 100","按上方按鈕載入":"Click the button above to load","暫無記錄":"No records",
+"使用者":"User","操作":"Action","詳情":"Detail",
+"類型 / 位置":"Type / location","太陽能":"Solar","封包成功率":"Packet success",
+"市電供電":"Mains powered","充電中":"charging","網絡設備":"Network device","伺服器":"Server",
+"新增設備":"Add device","編輯":"Edit","清空":"Clear","名稱":"Name","位置說明":"Location note",
+"不屬水塘":"No reservoir","點擊 Field Node 行可展開電池／太陽能／WiFi 訊號 7 日圖表":
+  "Click a Field Node row to expand 7-day battery / solar / WiFi charts",
+"裝置上報時會自動註冊；此處可手動新增、或修改自動註冊裝置的名稱位置。device_id 需與上報一致。":
+  "Devices auto-register on first upload; add manually here or edit auto-registered names/locations. device_id must match the uploader.",
+"暫無設備。裝置首次上報會自動註冊，亦可在下方手動新增。":
+  "No devices yet. Devices auto-register on first upload, or add one below.",
+"電池 %":"Battery %","太陽能電壓（V×5 顯示）":"Solar voltage (shown ×5)",
+"WiFi 訊號（dBm＋100 顯示，越高越好）":"WiFi signal (dBm+100, higher is better)",
+"電池電量計算":"Battery SOC calculation","用控制器自報 SOC":"Use controller-reported SOC",
+"由電壓計算（建議）":"Calculate from voltage (recommended)","滿電":"Full","放空":"Empty",
+"鉛酸 12V":"Lead-acid 12V","磷酸鐵鋰 12V":"LiFePO4 12V","鉛酸 24V":"Lead-acid 24V",
+"儲存電池設定":"Save battery settings","感應器":"Sensor","水位感應器":"Level sensor","流量計":"Flow meter","鉛酸 12V（曲線）":"Lead-acid 12V (curve)",
+"鉛酸 24V（曲線）":"Lead-acid 24V (curve)","磷酸鐵鋰 12V（曲線）":"LiFePO4 12V (curve)",
+"自訂（線性）":"Custom (linear)","容量":"Capacity"
+};
+const I18N_RULES = [
+  [/^更新於 (.+?) 分鐘前$/, m=>`Updated ${m[1]} min ago`],
+  [/^更新於 —$/, ()=>"Updated —"],
+  [/^(\d+) 分鐘前$/, m=>`${m[1]} min ago`],
+  [/^最後同步：(.+)$/, m=>`Last sync: ${m[1]}`],
+  [/^感應器最後更新：(.+)$/, m=>`Sensor updated: ${m[1]}`],
+  [/^\/ (\d+) 個$/, m=>`/ ${m[1]}`],
+  [/^水位 (.+ m)$/, m=>`Level ${m[1]}`],
+  [/^昨日 (.+)｜本月 (.+)$/, m=>`Yesterday ${m[1]} | Month ${m[2]}`],
+  [/^操作範圍 (.+)（待現場確認）$/, m=>`Operating range ${m[1]} (to confirm on site)`],
+  [/^開啟(水塘\d號)詳情 →$/, m=>`Open ${I18N[m[1]]||m[1]} →`],
+  [/^數據表 — (.+)・(.+)（共 (\d+) 筆）$/, m=>`Data — ${I18N[m[1]]||m[1]} · ${I18N[m[2]]||m[2]} (${m[3]} rows)`],
+  [/^第 (\d+) \/ (\d+) 頁$/, m=>`Page ${m[1]} / ${m[2]}`],
+  [/^編輯設備：(.+)$/, m=>`Edit device: ${m[1]}`],
+  [/^(.+)・過去7日$/, m=>`${m[1]} · past 7 days`],
+  [/^你的帳戶：(.+)（管理員）$/, m=>`Account: ${m[1]} (admin)`],
+  [/^你的帳戶：(.+)（唯讀）(.*)$/, m=>`Account: ${m[1]} (read-only)`],
+];
+function trText(s){
+  const t=s.trim();
+  if(!t || !/[\u4e00-\u9fff]/.test(t)) return null;
+  if(I18N[t]!==undefined) return s.replace(t, I18N[t]);
+  for(const [re,fn] of I18N_RULES){ const m=t.match(re); if(m) return s.replace(t, fn(m)); }
+  return null;
+}
+function applyI18n(root){
+  if(LANG!=="en") return;
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  for(const n of nodes){ const r=trText(n.nodeValue); if(r!=null) n.nodeValue=r; }
+  (root.querySelectorAll ? root.querySelectorAll("input[placeholder]") : []).forEach?.(el=>{
+    const r=trText(el.placeholder); if(r) el.placeholder=r;
+  });
+  if(root.querySelectorAll){
+    root.querySelectorAll("option").forEach(el=>{
+      const r=trText(el.textContent); if(r!=null) el.textContent=r;
+    });
+  }
+}
+function toggleLang(){
+  LANG = LANG==="zh" ? "en" : "zh";
+  localStorage.setItem("kfbg_lang", LANG);
+  document.body.classList.toggle("lang-en", LANG==="en");
+  $("#langBtn").textContent = LANG==="zh" ? "EN" : "繁";
+  go(currentPage);
+  if(LANG==="en") applyI18n(document.body);
+}
+new MutationObserver(()=>{ if(LANG==="en") applyI18n(document.body); })
+  .observe(document.documentElement, {childList:true, subtree:true});
+const fmt = (v,d=1)=> v==null ? '<span class="no-data">—</span>' : Number(v).toFixed(d);
+const fmtI = v=> v==null ? '<span class="no-data">—</span>' : String(Math.round(v));
+function icon(name){
+  const p={
+    home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',
+    net:'<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M6.5 7.5 10.5 16M17.5 7.5 13.5 16"/>',
+    drop:'<path d="M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z"/>',
+    outlet:'<path d="M4 7h9a4 4 0 0 1 4 4v6"/><path d="M14 14l3 3 3-3"/>',
+    bell:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+    hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    dev:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>',
+    rep:'<path d="M4 16h4l3-9 3 12 3-7h3"/>',
+    set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'
+  }[name]||'';
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+}
+
+/* ═════════ 側邊選單 ═════════ */
+const NAV = [
+  {id:"overview", zh:"總覽", en:"Overview", ic:"home"},
+  {id:"network", zh:"水網", en:"Water Network", ic:"net"},
+  {id:"R3", zh:"水塘3號", en:"Reservoir 3", ic:"drop"},
+  {id:"R6", zh:"水塘6號", en:"Reservoir 6", ic:"drop"},
+  {id:"outlets", zh:"出水位置", en:"Outlets", ic:"outlet"},
+  {id:"alerts", zh:"告警", en:"Alerts", ic:"bell"},
+  {id:"history", zh:"歷史數據", en:"Historical Data", ic:"hist"},
+  {id:"devices", zh:"設備狀態", en:"Device Health", ic:"dev"},
+  {id:"availability", zh:"配件連線報表", en:"Connectivity", ic:"hist"},
+  {id:"reports", zh:"報表", en:"Reports", ic:"rep"},
+  {id:"settings", zh:"設定", en:"Settings", ic:"set"}
+];
+function renderNav(active){
+  $("#sidebar").innerHTML = NAV.map(n=>`
+    <button class="nav-item ${n.id===active?'active':''}" onclick="go('${n.id}')">
+      ${icon(n.ic)}<span class="zh">${n.zh}</span><span class="en">${n.en}</span>
+    </button>`).join("");
+}
+
+/* ═════════ 路由 ═════════ */
+async function go(page){
+  document.querySelector('.sidebar').classList.remove('open');
+  currentPage=page;
+  $('#gwPill').style.display=page==='devices'?'flex':'none';
+  renderNav(page);
+  try{
+    if(page==="overview") await renderOverview();
+    else if(page==="R3"||page==="R6") await renderReservoir(page);
+    else if(page==="alerts") await renderAlerts();
+    else if(page==="history") await renderHistory();
+    else if(page==="network") await renderNetwork();
+    else if(page==="devices") await renderDevices();
+    else if(page==="availability") await renderAvailability();
+    else if(page==="outlets") await renderOutlets();
+    else if(page==="reports") await renderReports();
+    else if(page==="settings") await renderSettings();
+    else renderPlaceholder(page);
+  }catch(e){
+    if(currentPage===page && String(e).indexOf("401")<0)
+      $("#main").innerHTML='<div class="placeholder"><b>未能載入數據</b>請檢查網絡後重試</div>';
+  }
+  window.scrollTo(0,0);
+}
+
+/* ═════════ 總覽頁 ═════════ */
+async function renderOverview(){
+  const d = await API.overview();
+  if(currentPage!=="overview")return;
+  OV = d;
+  applyTop(d);
+  const s = d.summary;
+  $("#main").innerHTML = `
+  <div class="page-head">
+    <h1>總覽 Overview</h1>
+    <span class="sub">水塘3號及6號即時狀態${d.demo?'｜所有數值為示範數據':''}</span>
+  </div>
+  <div class="summary-row">
+    <div class="sum-card"><div class="lbl">${loraWord('水位讀取正常','Levels reporting')}</div>
+      <div class="val"><span class="stat-ok">${s.reservoir_ok}</span><small>/ ${s.reservoir_total} 個</small></div></div>
+    <div class="sum-card"><div class="lbl">未處理告警</div>
+      <div class="val"><span class="${s.open_alerts?'stat-warn':'stat-ok'}">${s.open_alerts}</span><small>項</small></div></div>
+    <div class="sum-card"><div class="lbl">最後接收數據</div>
+      <div class="val">${s.last_data_min_ago==null?'—':s.last_data_min_ago}<small>分鐘前</small></div></div>
+    <div class="sum-card"><div class="lbl">數據完整率（30日）</div>
+      <div class="val">${s.availability_percent==null?'—':s.availability_percent}<small>${s.availability_percent==null?'':'%'}</small></div></div>
+  </div>
+  ${sosPanelShell()}
+  <div class="res-grid">${d.reservoirs.map(resCard).join("")}</div>
+  <div class="mid-grid">
+    <div class="panel">
+      <h3>水網概覽</h3>
+      <div class="p-note">依客戶 Annex 1B 水流向圖（2025-08）簡化繪製，屬邏輯關係圖，不代表精確地理距離。灰色虛線為未來分支流量計位置。</div>
+      <div class="net-wrap">${networkSVG(d.reservoirs)}</div>
+      <div class="legend">
+        <span><span class="lg"></span>已監測管線</span>
+        <span><span class="lg future"></span>未來擴充（未監測）</span>
+        <span><span class="lg-dot" style="background:var(--ok)"></span>感應器正常</span>
+        <span><span class="lg-dot" style="background:var(--warn)"></span>告警</span>
+        <span><span class="lg-dot" style="background:#9FB4AD"></span>未安裝</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>水位及總出水流量趨勢
+        <span class="tools"><span class="seg" id="rangeSeg">
+          <button data-r="24h" class="on">24小時</button>
+          <button data-r="7d">7日</button>
+          <button data-r="30d">30日</button>
+        </span></span>
+      </h3>
+      <div class="p-note">${loraWord('藍線＝水位（m，左軸）；綠線＝流量（m³/h，右軸）。實線＝水塘3號，淡色＝水塘6號。','Blue: water level (m, left axis). Green: flow (m³/h, right axis). Solid: R3; pale: R6.')}</div>
+      <div class="chart-wrap">
+        <svg id="trendChart" width="100%" height="260"></svg>
+        <div class="chart-tip" id="chartTip"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dev-alert-grid">
+    <div class="panel">
+      <h3>設備摘要</h3>
+      <div class="p-note">${loraWord('已登記設備的運行摘要；連接詳情可於「設備狀態」查看。','Registered device summary. Connection details are available under Device Health.')}</div>
+      <table class="dev">
+        <tr><th>設備</th><th>位置</th><th>狀態</th><th>電池 / 供電</th><th>訊號</th></tr>
+        ${d.devices.map(devRow).join("")}
+      </table>
+    </div>
+    <div class="panel">
+      <h3>最近告警 <span class="tools"><button class="back-btn" onclick="go('alerts')">查看全部</button></span></h3>
+      <div class="p-note">最近 5 項，包括已確認項目</div>
+      ${d.alerts.map(a=>`
+        <div class="alert-item">
+          <span class="sev ${a.sev}"></span>
+          <div class="a-main">
+            <div class="a-title">${a.title}</div>
+            <div class="a-meta">${a.where}｜${a.time}${a.msg?'｜'+a.msg:''}</div>
+          </div>
+          <span class="ack ${a.ack?'yes':'no'}">${a.ack?'已確認':'未確認'}</span>
+        </div>`).join("")}
+    </div>
+  </div>`;
+  await refreshLoRa();
+  if(currentPage!=="overview")return;
+  await drawTrend("24h");
+  if(currentPage!=="overview"||!$("#rangeSeg"))return;
+  $("#rangeSeg").addEventListener("click",async e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    $("#rangeSeg").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); await drawTrend(b.dataset.r);
+  });
+}
+
+function applyTop(d){
+  $("#demoTag").style.display = d.demo ? "inline-block" : "none";
+  $("#syncTime").textContent = "最後同步："+(d.server_time||"--")+" HKT";
+  applyLoRaTop(LORA_VIEW);
+}
+
+function measurementInfo(r,kind){
+  if(r.readings?.[kind])return r.readings[kind];
+  const value=kind==='level'?r.water_level_mm:r.flow_rate_m3h;
+  return {state:value==null?'missing':r.online?'recent':'stale',fresh:value!=null&&!!r.online,last_read_at:null};
+}
+function measurementLabel(r,kind){
+  const labels={recent:loraWord('近期有讀數','Recent reading'),missing:loraWord('未有讀數','No reading'),
+    stale:loraWord('讀數逾時','Reading is stale'),invalid:loraWord('讀數無效','Invalid reading')};
+  const info=measurementInfo(r,kind);
+  return labels[info.state]||labels.missing;
+}
+function measurementBadge(r,kind,withLabel=true){
+  const info=measurementInfo(r,kind), label=loraWord(kind==='level'?'水位':'流量',kind==='level'?'Level':'Flow');
+  const accessible=label+' · '+measurementLabel(r,kind);
+  return `<span class="measurement-indicator ${info.fresh?'has-reading':'no-reading'} ${withLabel?'':'dot-only'}" role="img" aria-label="${meshEscape(accessible)}" data-measurement-kind="${kind}" data-measurement-recent="${info.fresh?'true':'false'}"><i aria-hidden="true"></i>${withLabel?meshEscape(label):''}</span>`;
+}
+function measurementTime(r,kind){
+  const info=measurementInfo(r,kind);
+  return info.last_read_at?`<div class="reading-time">${loraWord('最後成功讀數：','Last successful reading: ')}${loraTime(info.last_read_at)}</div>`:'';
+}
+function resCard(r){
+  const dir = DIRS[r.direction]||DIRS.unknown;
+  const chg = r.change_24h_mm;
+  return `
+  <div class="res-card ${r.id==='R6'?'r6':''}" onclick="go('${r.id}')">
+    <div class="res-head">
+      <h2>${r.name_zh}</h2><span class="en-name">${r.name_en}</span>
+      ${r.last_alert!=="暫無告警"?`<span class="pill alert-warn">⚠ ${r.last_alert}</span>`:""}
+      <span class="upd">${loraWord('最後收到讀數：','Last reading: ')}${(r.data_updated_min_ago??r.updated_min_ago)==null?'—':(r.data_updated_min_ago??r.updated_min_ago)+loraWord(' 分鐘前',' min ago')}</span>
+    </div>
+    <div class="reading-summary">${measurementBadge(r,'level')}${measurementBadge(r,'flow')}</div>
+    <div class="res-body">
+      <div class="gauge">
+        <div class="tank">
+          <div class="op-line" style="top:8%"><span>最高</span></div>
+          <div class="op-line" style="bottom:10%;top:auto"><span style="top:2px">最低</span></div>
+          <div class="water" style="height:${r.level_percent??0}%"></div>
+        </div>
+        <div>
+          <div class="pct">${r.level_percent!=null?r.level_percent:r.water_level_mm!=null?(r.water_level_mm/1000).toFixed(3):'—'}<small>${r.level_percent!=null?'%':r.water_level_mm!=null?'m':'%'}</small></div>
+          <div class="lvl">水位 ${r.water_level_mm==null?'—':(r.water_level_mm/1000).toFixed(2)+' m'}</div>
+        </div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="m-lbl">即時流量</div>
+          <div class="m-val">${fmt(r.flow_rate_m3h)}<small>m³/h</small></div></div>
+        <div class="metric"><div class="m-lbl">水流方向</div>
+          <div class="m-val"><span class="dir-badge ${dir.cls}">${dir.icon} ${dir.txt}</span></div></div>
+        <div class="metric"><div class="m-lbl">今日累積出水</div>
+          <div class="m-val">${fmt(r.today_out_m3)}<small>m³</small></div></div>
+        <div class="metric"><div class="m-lbl">24小時水位變化</div>
+          <div class="m-val">${chg==null?'<span class="no-data">—</span>':
+            `<span class="${chg<0?'trend-down':'trend-up'}">${chg>0?'+':''}${chg}<small>mm</small></span>`}</div></div>
+        <div class="metric wide"><div class="m-lbl">可用儲水量</div>
+          <div class="m-val"><span class="no-data">未能顯示 — ${r.volume_reason}</span></div></div>
+      </div>
+    </div>
+    <div class="res-alert-line">
+      ${r.last_alert==="暫無告警"?'<span class="dot ok"></span>暫無告警':'<span class="dot warn"></span>'+r.last_alert}
+      <span style="margin-left:auto;display:flex;gap:18px;align-items:center">
+        <span style="color:var(--muted);font-weight:700"
+          onclick="event.stopPropagation();window.open('/display/${r.id}','_blank')">訪客展示屏 ⤢</span>
+        <span style="color:var(--info);font-weight:700">查看詳情 →</span>
+      </span>
+    </div>
+  </div>`;
+}
+
+function devRow(v){
+  const st = v.status==="online"?['<span class="dot ok"></span> Online','#0F7A50']:
+             ['<span class="dot crit"></span> Offline','#A83232'];
+  let power;
+  if(v.mains) power='市電供電';
+  else if(v.batt==null) power='<span class="no-data">未有量度</span>';
+  else power=`<span class="batt ${v.batt<25?'low':''}"><span class="bar"><i style="width:${v.batt}%"></i></span>${Math.round(v.batt)}%${v.charging?' ☀ 充電中':''}</span>`;
+  const sig=v.rssi==null?'<span class="no-data">—</span>':`<span class="sig">WiFi ${Math.round(v.rssi)} dBm</span>`;
+  return `<tr><td><b>${v.name}</b></td><td>${v.loc}</td>
+    <td style="color:${st[1]};font-weight:700;white-space:nowrap">${st[0]}</td>
+    <td>${power}</td><td>${sig}</td></tr>`;
+}
+
+/* ═════════ 水網圖（SVG，依 Annex 1B 簡化）═════════ */
+function networkSVG(reservoirs){
+  const R3=reservoirs.find(r=>r.id==="R3"), R6=reservoirs.find(r=>r.id==="R6");
+  const pv=r=>r&&r.water_level_mm!=null?(r.level_percent!=null?r.level_percent+"%｜":"")+(r.water_level_mm/1000).toFixed(3)+" m":"—";
+  const fv=r=>r&&r.flow_rate_m3h!=null?r.flow_rate_m3h.toFixed(1):"—";
+  const b3=["路邊水喉（往 Signpost）","TCA Tree Terrace・Dragon Pavilion","Orchid Haven 蘭花園區","Upper Canteen 儲水缸","路邊水喉（往 Upper Canteen）"];
+  const b6=["雞舍 Chicken House・騾舍 Mule Stable","Raptor Sanctuary 猛禽園","Kev Cages 後方梯田","Farming Terraces（KL閘下農田）","下游供水網（花園・兩爬館・豬舍等）"];
+  const fan=(items,jx,jy,y0,step,color)=>items.map((t,i)=>{
+    const y=y0+i*step;
+    return `<path d="M${jx} ${jy} C${jx+70} ${jy} ${jx+90} ${y} ${jx+150} ${y}" fill="none"
+      stroke="#9FB4AD" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arrGr)"/>
+      <circle cx="${jx+156}" cy="${y}" r="6.5" fill="#EDF2EF" stroke="#9FB4AD"/>
+      <text x="${jx+168}" y="${y+4}" font-size="10" fill="${color}">${t}</text>`;
+  }).join("");
+  return `
+  <svg viewBox="0 0 700 400" width="100%" style="min-width:560px" font-family="inherit">
+    <defs>
+      <marker id="arrG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0 0 L7 3 L0 6 z" fill="#1FA36D"/></marker>
+      <marker id="arrGr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0 0 L7 3 L0 6 z" fill="#9FB4AD"/></marker>
+    </defs>
+    <g onclick="go('R3')" style="cursor:pointer">
+      <ellipse cx="95" cy="88" rx="72" ry="38" fill="#DCEFF8" stroke="#2E93C9" stroke-width="2"/>
+      <text x="95" y="84" text-anchor="middle" font-size="14" font-weight="900" fill="#0B3732">水塘3號</text>
+      <text x="95" y="101" text-anchor="middle" font-size="11" fill="#2E93C9">${pv(R3)}</text>
+    </g>
+    <line x1="167" y1="88" x2="300" y2="88" stroke="#1FA36D" stroke-width="3.5" marker-end="url(#arrG)"/>
+    <g onclick="toast('水塘3號 主要總出水：${fv(R3)} m³/h')" style="cursor:pointer">
+      <circle cx="235" cy="88" r="11" fill="#1FA36D"/>
+      <text x="235" y="92" text-anchor="middle" font-size="10" fill="#fff" font-weight="900">F</text>
+      <text x="235" y="66" text-anchor="middle" font-size="10.5" fill="#0F7A50" font-weight="700">主要總出水 ${fv(R3)} m³/h</text>
+    </g>
+    <circle cx="304" cy="88" r="4" fill="#5E7A73"/>
+    ${fan(b3,304,88,22,33,"#3D7CA0")}
+    <g onclick="go('R6')" style="cursor:pointer">
+      <ellipse cx="95" cy="300" rx="72" ry="38" fill="#F4F1D6" stroke="#B9A800" stroke-width="2"/>
+      <text x="95" y="296" text-anchor="middle" font-size="14" font-weight="900" fill="#0B3732">水塘6號</text>
+      <text x="95" y="313" text-anchor="middle" font-size="11" fill="#8A7F00">${pv(R6)}</text>
+    </g>
+    <line x1="167" y1="300" x2="300" y2="300" stroke="#1FA36D" stroke-width="3.5" marker-end="url(#arrG)"/>
+    <g onclick="toast('水塘6號 主要總出水：${fv(R6)} m³/h')" style="cursor:pointer">
+      <circle cx="235" cy="300" r="11" fill="#1FA36D"/>
+      <text x="235" y="304" text-anchor="middle" font-size="10" fill="#fff" font-weight="900">F</text>
+      <text x="235" y="278" text-anchor="middle" font-size="10.5" fill="#0F7A50" font-weight="700">主要總出水 ${fv(R6)} m³/h</text>
+    </g>
+    <circle cx="304" cy="300" r="4" fill="#5E7A73"/>
+    ${fan(b6,304,300,234,33,"#8A7F00")}
+    <text x="360" y="204" text-anchor="middle" font-size="10.5" fill="#9FB4AD" font-style="italic">灰色虛線＝未來分支流量計位置（目前未能分拆各下游用量）</text>
+  </svg>`;
+}
+
+/* ═════════ 趨勢圖（SVG 雙軸）═════════ */
+function drawSeries(svgEl, tipEl, labels, seriesDefs, leftRange,levelUnit='%'){
+  if(!svgEl||!tipEl)return;
+  const W=svgEl.clientWidth||620, H=260, padL=38, padR=42, padT=14, padB=26;
+  const iw=W-padL-padR, ih=H-padT-padB, n=labels.length;
+  if(!n){ svgEl.innerHTML='<text x="20" y="40" fill="#5E7A73" font-size="12">暫無數據</text>'; return; }
+  const [lMin,lMax]=leftRange;
+  const flowVals=seriesDefs.filter(s=>s.axis==="R").flatMap(s=>s.data).filter(v=>v!=null);
+  const fMax=Math.max(1,Math.ceil(Math.max(...flowVals,0)+1));
+  const X=i=>padL+i/(Math.max(1,n-1))*iw;
+  const YL=v=>padT+(1-(v-lMin)/(lMax-lMin))*ih;
+  const YF=v=>padT+(1-v/fMax)*ih;
+  const path=(arr,Y)=>{
+    let d="",started=false;
+    arr.forEach((v,i)=>{ if(v==null){started=false;return;}
+      d+=(started?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1); started=true;});
+    return d;
+  };
+  let grid='';
+  for(let g=0;g<=4;g++){
+    const y=padT+g/4*ih;
+    grid+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAF1ED"/>
+      <text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#2E93C9">${(lMax-g/4*(lMax-lMin)).toFixed(levelUnit==='m'?1:0)}</text>
+      <text x="${W-padR+6}" y="${y+4}" font-size="10" fill="#1FA36D">${(fMax-g/4*fMax).toFixed(0)}</text>`;
+  }
+  let xl='';
+  labels.forEach((t,i)=>{ if(t) xl+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#5E7A73">${t}</text>`;});
+  svgEl.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svgEl.innerHTML=`${grid}${xl}
+    <text x="${padL-4}" y="10" font-size="10" fill="#2E93C9">${loraWord('水位','Level')} ${levelUnit}</text>
+    <text x="${W-padR+2}" y="10" font-size="10" fill="#1FA36D">m³/h</text>
+    ${seriesDefs.map(s=>`<path d="${path(s.data, s.axis==="L"?YL:YF)}" fill="none" stroke="${s.color}" stroke-width="${s.w}"/>`).join("")}
+    <rect id="hitArea" x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="transparent"/>
+    <line id="hoverLine" y1="${padT}" y2="${padT+ih}" stroke="#0B3732" stroke-dasharray="3 3" style="display:none"/>`;
+  const hover=svgEl.querySelector("#hoverLine"), hit=svgEl.querySelector("#hitArea");
+  const move=e=>{
+    const rct=svgEl.getBoundingClientRect();
+    const px=(e.touches?e.touches[0].clientX:e.clientX)-rct.left;
+    let i=Math.round((px*(W/rct.width)-padL)/iw*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    hover.style.display="block"; hover.setAttribute("x1",X(i)); hover.setAttribute("x2",X(i));
+    tipEl.style.display="block";
+    tipEl.innerHTML=seriesDefs.map(s=>`${s.name}：${s.data[i]==null?'—':s.data[i]}${s.axis==='L'?' '+levelUnit:' m³/h'}`).join("<br>");
+    let left=px+14; if(left+tipEl.offsetWidth>rct.width) left=px-tipEl.offsetWidth-14;
+    tipEl.style.left=left+"px"; tipEl.style.top="30px";
+  };
+  hit.addEventListener("mousemove",move);
+  hit.addEventListener("touchmove",move,{passive:true});
+  hit.addEventListener("mouseleave",()=>{tipEl.style.display="none";hover.style.display="none";});
+}
+
+function levelRange(arrs,unit='%'){
+  const vals=arrs.flat().filter(v=>v!=null);
+  if(!vals.length) return unit==='m'?[0,10]:[0,100];
+  if(unit==='m'){
+    const minimum=Math.min(...vals),maximum=Math.max(...vals),margin=Math.max(.2,(maximum-minimum)*.1);
+    return [Math.max(0,Math.floor((minimum-margin)*10)/10),Math.ceil((maximum+margin)*10)/10];
+  }
+  let mn=Math.floor(Math.min(...vals)-3), mx=Math.ceil(Math.max(...vals)+3);
+  if(mx-mn<10){mn-=5;mx+=5;}
+  return [Math.max(0,mn),Math.min(100,mx)];
+}
+
+async function drawTrend(range){
+  const chart=$("#trendChart"), tip=$("#chartTip");
+  if(!chart||!tip)return;
+  const d=await API.trend(range);
+  if(!chart.isConnected)return;
+  const levels=d.water_level_m||d.level,unit=d.water_level_m?'m':'%';
+  drawSeries(chart,tip,d.labels,[
+    {name:"R6 水位",data:levels.R6,axis:"L",color:"#8FC5E4",w:2},
+    {name:"R3 水位",data:levels.R3,axis:"L",color:"#2E93C9",w:2.5},
+    {name:"R6 流量",data:d.flow.R6,axis:"R",color:"#9AD8BC",w:2},
+    {name:"R3 流量",data:d.flow.R3,axis:"R",color:"#1FA36D",w:2.5},
+  ],levelRange([levels.R3,levels.R6],unit),unit);
+}
+
+async function drawTrendSingle(id,range){
+  const chart=$("#trendChart"), tip=$("#chartTip");
+  if(!chart||!tip)return;
+  const d=await API.trend(range);
+  if(!chart.isConnected)return;
+  const levels=d.water_level_m||d.level,unit=d.water_level_m?'m':'%';
+  drawSeries(chart,tip,d.labels,[
+    {name:"水位",data:levels[id],axis:"L",color:"#2E93C9",w:2.5},
+    {name:"流量",data:d.flow[id],axis:"R",color:"#1FA36D",w:2.5},
+  ],levelRange([levels[id]],unit),unit);
+}
+
+/* ═════════ 水塘詳情頁 ═════════ */
+async function renderReservoir(id,range='24h'){
+  const r = await API.reservoir(id);
+  if(currentPage!==id)return;
+  const dir = DIRS[r.direction]||DIRS.unknown;
+  const g = r.diag||{};
+  $("#main").innerHTML = `
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>${r.name_zh} <span style="font-size:13px;color:var(--muted);font-weight:400">${r.name_en}</span></h1>
+    <button class="back-btn" onclick="window.open('/display/${id}','_blank')">訪客展示模式 ⤢</button>
+  </div>
+  <div class="detail-top">
+    <div class="sum-card"><div class="lbl">${measurementBadge(r,'level',false)}水位</div>
+      <div class="val" style="color:var(--info)">${r.level_percent==null?'—':r.level_percent}<small>%｜${r.water_level_mm==null?'—':(r.water_level_mm/1000).toFixed(2)+' m'}</small></div>
+      ${measurementTime(r,'level')}
+      <div class="m-sub">${r.min_level_mm==null||r.max_level_mm==null?loraWord('操作水位範圍尚未設定','Operating level range is not configured'):'操作範圍 '+(r.min_level_mm/1000).toFixed(2)+'–'+(r.max_level_mm/1000).toFixed(2)+' m（待現場確認）'}</div></div>
+    <div class="sum-card"><div class="lbl">${measurementBadge(r,'flow',false)}即時流量及方向</div>
+      <div class="val">${fmt(r.flow_rate_m3h)}<small>m³/h</small></div>
+      <div style="margin-top:4px"><span class="dir-badge ${dir.cls}" style="font-size:12.5px">${dir.icon} ${dir.txt}</span></div>
+      ${measurementTime(r,'flow')}</div>
+    <div class="sum-card"><div class="lbl">今日累積出水</div>
+      <div class="val">${fmt(r.today_out_m3)}<small>m³</small></div>
+      <div class="m-sub">昨日 ${r.yesterday_out_m3==null?'—':r.yesterday_out_m3+' m³'}｜本月 ${r.month_out_m3==null?'—':r.month_out_m3+' m³'}</div></div>
+    <div class="sum-card"><div class="lbl">可用儲水量</div>
+      <div class="val" style="font-size:14px;color:var(--muted);font-weight:500">容量曲線尚未校準</div>
+      <div class="m-sub">完成水位—容量校準後顯示</div></div>
+  </div>
+  <div class="mid-grid">
+    <div class="panel">
+      <h3>水位及流量趨勢
+        <span class="tools"><span class="seg" id="rangeSeg">
+          <button data-r="24h" class="${range==='24h'?'on':''}">24小時</button>
+          <button data-r="7d" class="${range==='7d'?'on':''}">7日</button>
+          <button data-r="30d" class="${range==='30d'?'on':''}">30日</button>
+        </span></span></h3>
+      <div class="p-note">${loraWord('藍線＝水位（m）；綠線＝流量（m³/h）。','Blue: water level (m). Green: flow (m³/h).')} ${meshEscape(r.name_zh)}</div>
+      <div class="chart-wrap">
+        <svg id="trendChart" width="100%" height="260"></svg>
+        <div class="chart-tip" id="chartTip"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>設備診斷</h3>
+      <div class="p-note">原始讀數只向管理員及工程師顯示</div>
+      <table class="dev">
+        <tr><th>項目</th><th>狀態 / 讀數</th></tr>
+        <tr><td>水位感應器</td><td>${measurementBadge(r,'level',false)}${r.water_level_mm==null?'':Math.round(r.water_level_mm)+' mm'}</td></tr>
+        <tr><td>流量計</td><td>${measurementBadge(r,'flow',false)}${r.flow_rate_m3h==null?'':r.flow_rate_m3h.toFixed(2)+' m³/h'}</td></tr>
+        <tr><td>Field Node 電池</td><td>${g.battery_percent==null?'<span class="no-data">未有量度</span>':
+          `<span class="batt ${g.battery_percent<25?'low':''}"><span class="bar"><i style="width:${g.battery_percent}%"></i></span>${Math.round(g.battery_percent)}%</span>`+
+          (g.charging?` ☀ 充電中｜${g.solar_voltage??'—'} V 太陽能`:' 未有充電')+
+          (g.battery_percent!=null&&g.capacity_ah?` ｜剩餘約 ${Math.round(g.battery_percent*parseFloat(g.capacity_ah)/100)} AH / ${g.capacity_ah} AH`:'')}</td></tr>
+        <tr><td>${r.mesh?'LoRa SNR':'WiFi 訊號'}</td><td>${r.mesh?meshSignal(r.mesh):g.rssi_dbm==null?'—':Math.round(g.rssi_dbm)+' dBm'+(g.rssi_dbm<-68?' ⚠ 偏弱':'')}</td></tr>
+        <tr><td>Modbus 錯誤（24h）</td><td>${g.modbus_errors_24h??'—'} 次</td></tr>
+        <tr><td>最後心跳</td><td>${g.heartbeat_min_ago==null?'—':g.heartbeat_min_ago+' 分鐘前'}</td></tr>
+        <tr><td>上傳路徑</td><td>${r.mesh?'感應器 → LoRa 節點 → Base → 閘道主機 → 平臺':'RS485 感應器 → Field Node → 現場 WiFi → 雲端伺服器'}</td></tr>
+        ${r.mesh?`<tr><td>LoRa 採集狀態</td><td>${r.mesh.sensors.map(s=>meshEscape(s.kind)+': '+meshEscape(s.state)).join(' / ')}</td></tr>`:''}
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>維修記錄</h3>
+    <div class="p-note">事件日期、問題類型、處理內容及負責人（安裝後開始記錄）</div>
+    <div class="placeholder" style="padding:18px"><b style="font-size:13px">暫無維修記錄</b>現場安裝及 Commissioning 後由操作員新增</div>
+  </div>`;
+  await drawTrendSingle(id,range);
+  if(currentPage!==id||!$("#rangeSeg"))return;
+  $("#rangeSeg").addEventListener("click",async e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    $("#rangeSeg").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); await drawTrendSingle(id,b.dataset.r);
+  });
+}
+
+/* ═════════ 告警頁 ═════════ */
+const ALERT_TYPE_ZH = {low_battery:"低電量",weak_signal:"訊號弱",device_offline:"設備離線",
+  no_data:"感應器無數據",low_level:"低水位",high_level:"高水位",rapid_drop:"水位急降",
+  sensor_fault:"感應器故障"};
+let ALERT_FILTER="all", ALERTS=null;
+
+async function renderAlerts(){
+  ALERTS = await API._get("/api/v1/alerts");
+  drawAlertsPage();
+}
+function drawAlertsPage(){
+  const d=ALERTS, cts=d.counts;
+  const tabs=[["all","全部",cts.active+cts.acknowledged+cts.resolved],
+              ["active","未確認",cts.active],
+              ["acknowledged","已確認",cts.acknowledged],
+              ["resolved","已解決",cts.resolved]];
+  const list=d.alerts.filter(a=>ALERT_FILTER==="all"||a.status===ALERT_FILTER);
+  $("#main").innerHTML=`
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>告警 Alerts</h1>
+    <span class="sub">確認操作會記錄使用者、時間及備註（Audit Log）</span>
+  </div>
+  <div class="summary-row" style="grid-template-columns:repeat(3,1fr);max-width:720px">
+    <div class="sum-card"><div class="lbl">未確認</div>
+      <div class="val"><span class="${cts.active?'stat-crit':'stat-ok'}">${cts.active}</span><small>項</small></div></div>
+    <div class="sum-card"><div class="lbl">已確認（未解決）</div>
+      <div class="val"><span class="${cts.acknowledged?'stat-warn':'stat-ok'}">${cts.acknowledged}</span><small>項</small></div></div>
+    <div class="sum-card"><div class="lbl">已解決</div>
+      <div class="val stat-ok">${cts.resolved}<small>項</small></div></div>
+  </div>
+  <div class="panel">
+    <h3>告警列表
+      <span class="tools"><span class="seg" id="alertSeg">
+        ${tabs.map(t=>`<button data-f="${t[0]}" class="${ALERT_FILTER===t[0]?'on':''}">${t[1]} (${t[2]})</button>`).join("")}
+      </span></span>
+    </h3>
+    ${list.length? list.map(alertRow).join("") :
+      '<div class="placeholder" style="padding:18px"><b style="font-size:13px">此分類暫無告警</b></div>'}
+  </div>`;
+  $("#alertSeg").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    ALERT_FILTER=b.dataset.f; drawAlertsPage();
+  });
+}
+function alertRow(a){
+  const stTag = a.status==="resolved" ? '<span class="ack yes">已解決</span>'
+    : a.status==="acknowledged" ? '<span class="ack" style="background:#FCF1DF;color:#9A6410">已確認</span>'
+    : '<span class="ack no">未確認</span>';
+  const tzh=ALERT_TYPE_ZH[a.type]||a.type;
+  return `
+  <div class="alert-item" style="align-items:flex-start">
+    <span class="sev ${a.severity==='critical'?'crit':'warn'}" style="align-self:stretch"></span>
+    <div class="a-main">
+      <div class="a-title">${a.message_zh}
+        <span style="font-weight:400;font-size:11px;color:var(--muted)">［${tzh}・${a.severity==='critical'?'嚴重':'警告'}］</span></div>
+      <div class="a-meta">${a.device_id||a.reservoir_id||'系統'}｜開始 ${a.started}${a.resolved?'｜解決 '+a.resolved:''}${a.message_en?'｜'+a.message_en:''}</div>
+      ${a.ack_at?`<div class="a-meta">✔ ${a.ack_by} 於 ${a.ack_at} 確認${a.note?'｜備註：'+a.note:''}</div>`:''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      ${stTag}
+      ${a.status==='active'?`<button class="back-btn" style="font-size:11.5px;padding:4px 10px" onclick="ackAlert(${a.id})">確認</button>`:''}
+    </div>
+  </div>`;
+}
+async function ackAlert(id){
+  const note=prompt("確認此告警？可輸入備註（可留空）：","");
+  if(note===null) return;
+  await fetch(`/api/v1/alerts/${id}/acknowledge`,{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify({note})});
+  toast("已確認告警");
+  await renderAlerts();
+}
+
+/* ═════════ 歷史數據頁 ═════════ */
+let HIST={res:"R3",type:"level",range:"7d",gran:"hourly",page:1,from:"",to:""};
+
+function histParams(){
+  let t0,t1=new Date();
+  if(HIST.range==="custom"&&HIST.from){
+    t0=new Date(HIST.from+"T00:00:00+08:00");
+    t1=HIST.to?new Date(HIST.to+"T23:59:59+08:00"):new Date();
+  }else{
+    const days=HIST.range==="today"?0:HIST.range==="7d"?7:30;
+    if(days===0){ t0=new Date(); t0.setHours(0,0,0,0); }
+    else t0=new Date(Date.now()-days*86400e3);
+  }
+  return `reservoir=${HIST.res}&type=${HIST.type}&granularity=${HIST.gran}`+
+         `&from=${encodeURIComponent(t0.toISOString())}&to=${encodeURIComponent(t1.toISOString())}`;
+}
+
+async function renderHistory(){
+  $("#main").innerHTML=`
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>歷史數據 Historical Data</h1>
+    <span class="sub">查詢、圖表及匯出（CSV / XLSX）</span>
+  </div>
+  <div class="panel" style="margin-bottom:14px">
+    <h3>查詢條件</h3>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px">
+      <span>水塘：<span class="seg" data-k="res">
+        <button data-v="R3">水塘3號</button><button data-v="R6">水塘6號</button></span></span>
+      <span>類型：<span class="seg" data-k="type">
+        <button data-v="level">水位</button><button data-v="flow">流量</button>
+        <button data-v="telemetry">設備遙測</button></span></span>
+      <span>範圍：<span class="seg" data-k="range">
+        <button data-v="today">今日</button><button data-v="7d">7日</button>
+        <button data-v="30d">30日</button><button data-v="custom">自訂</button></span></span>
+      <span id="customDates" style="display:none">
+        <input type="date" id="dFrom" style="padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit"> —
+        <input type="date" id="dTo" style="padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      </span>
+      <span>粒度：<span class="seg" data-k="gran">
+        <button data-v="raw">原始</button><button data-v="hourly">每小時</button>
+        <button data-v="daily">每日</button></span></span>
+      <button class="back-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" onclick="HIST.page=1;runHistory()">查詢</button>
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="back-btn" onclick="exportHist('csv')">匯出 CSV</button>
+        <button class="back-btn" onclick="exportHist('xlsx')">匯出 XLSX</button>
+      </span>
+    </div>
+  </div>
+  <div class="panel" style="margin-bottom:14px">
+    <h3 id="histChartTitle">圖表預覽</h3>
+    <div class="chart-wrap">
+      <svg id="histChart" width="100%" height="220"></svg>
+      <div class="chart-tip" id="histTip"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3 id="histTblTitle">數據表</h3>
+    <div style="overflow-x:auto"><table class="dev" id="histTbl"></table></div>
+    <div id="histPager" style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:12.5px"></div>
+  </div>`;
+  document.querySelectorAll(".seg[data-k]").forEach(seg=>{
+    const k=seg.dataset.k;
+    seg.querySelectorAll("button").forEach(b=>{
+      if(b.dataset.v===HIST[k]) b.classList.add("on");
+      b.onclick=()=>{
+        seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+        b.classList.add("on"); HIST[k]=b.dataset.v;
+        if(k==="range") $("#customDates").style.display=HIST.range==="custom"?"inline":"none";
+      };
+    });
+  });
+  $("#customDates").style.display=HIST.range==="custom"?"inline":"none";
+  if(HIST.from) $("#dFrom").value=HIST.from;
+  if(HIST.to) $("#dTo").value=HIST.to;
+  await runHistory();
+}
+
+async function runHistory(){
+  if(HIST.range==="custom"){ HIST.from=$("#dFrom").value; HIST.to=$("#dTo").value; }
+  const d=await API._get(`/api/v1/history?${histParams()}&page=${HIST.page}&page_size=50`);
+  const tzh={level:"水位",flow:"流量",telemetry:"設備遙測"}[HIST.type];
+  $("#histTblTitle").textContent=`數據表 — ${HIST.res==='R3'?'水塘3號':'水塘6號'}・${tzh}（共 ${d.total} 筆）`;
+  $("#histTbl").innerHTML =
+    "<tr>"+d.headers.map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+    (d.rows.length? d.rows.map(r=>"<tr>"+r.map(v=>`<td>${v==null?'<span class="no-data">—</span>':v}</td>`).join("")+"</tr>").join("")
+      : `<tr><td colspan="${d.headers.length}" style="color:var(--muted)">此範圍內無數據</td></tr>`);
+  $("#histPager").innerHTML=`
+    <button class="back-btn" ${d.page<=1?'disabled style="opacity:.4"':''} onclick="HIST.page--;runHistory()">← 上一頁</button>
+    <span>第 ${d.page} / ${d.pages} 頁</span>
+    <button class="back-btn" ${d.page>=d.pages?'disabled style="opacity:.4"':''} onclick="HIST.page++;runHistory()">下一頁 →</button>`;
+  drawHistChart(d);
+}
+
+function drawHistChart(d){
+  const svg=$("#histChart"), tip=$("#histTip");
+  const rows=d.rows.slice().reverse();          // 時間順序
+  const idx = HIST.type==="level"?2 : HIST.type==="flow"?1 : 1;   // level→%、flow→rate、tel→batt
+  const unit = HIST.type==="level"?"%" : HIST.type==="flow"?" m³/h" : "%";
+  $("#histChartTitle").textContent="圖表預覽 — "+(HIST.type==="level"?"水位 %":HIST.type==="flow"?"流量 m³/h":"電池 %")+"（此頁50筆）";
+  const vals=rows.map(r=>typeof r[idx]==="number"?r[idx]:null);
+  const W=svg.clientWidth||620,H=220,padL=40,padR=14,padT=12,padB=24;
+  const iw=W-padL-padR, ih=H-padT-padB, n=vals.length;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const good=vals.filter(v=>v!=null);
+  if(!good.length){ svg.innerHTML='<text x="20" y="40" fill="#5E7A73" font-size="12">此範圍內無數據</text>'; return; }
+  let mn=Math.min(...good), mx=Math.max(...good);
+  if(mx-mn<1){mn-=1;mx+=1;}
+  const X=i=>padL+i/Math.max(1,n-1)*iw, Y=v=>padT+(1-(v-mn)/(mx-mn))*ih;
+  let grid="";
+  for(let g=0;g<=4;g++){
+    const y=padT+g/4*ih;
+    grid+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAF1ED"/>
+      <text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#5E7A73">${(mx-g/4*(mx-mn)).toFixed(1)}</text>`;
+  }
+  let path="",started=false;
+  vals.forEach((v,i)=>{ if(v==null){started=false;return;}
+    path+=(started?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1); started=true; });
+  const col=HIST.type==="flow"?"#1FA36D":"#2E93C9";
+  svg.innerHTML=`${grid}
+    <path d="${path}" fill="none" stroke="${col}" stroke-width="2.2"/>
+    <rect id="hHit" x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="transparent"/>
+    <line id="hLine" y1="${padT}" y2="${padT+ih}" stroke="#0B3732" stroke-dasharray="3 3" style="display:none"/>`;
+  const hit=svg.querySelector("#hHit"),hl=svg.querySelector("#hLine");
+  const move=e=>{
+    const rc=svg.getBoundingClientRect();
+    const px=(e.touches?e.touches[0].clientX:e.clientX)-rc.left;
+    let i=Math.round((px*(W/rc.width)-padL)/iw*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    hl.style.display="block"; hl.setAttribute("x1",X(i)); hl.setAttribute("x2",X(i));
+    tip.style.display="block";
+    tip.innerHTML=rows[i][0]+"<br>"+(vals[i]==null?"—":vals[i]+unit);
+    let left=px+14; if(left+tip.offsetWidth>rc.width) left=px-tip.offsetWidth-14;
+    tip.style.left=left+"px"; tip.style.top="24px";
+  };
+  hit.addEventListener("mousemove",move);
+  hit.addEventListener("touchmove",move,{passive:true});
+  hit.addEventListener("mouseleave",()=>{tip.style.display="none";hl.style.display="none";});
+}
+
+function exportHist(fmt){
+  if(HIST.range==="custom"){ HIST.from=$("#dFrom").value; HIST.to=$("#dTo").value; }
+  location.href=`/api/v1/history/export?${histParams()}&format=${fmt}`;
+  toast(fmt==="xlsx"?"正在生成 XLSX…":"正在生成 CSV…");
+}
+
+/* ═════════ 水網獨立頁（縮放平移＋節點詳情）═════════ */
+let NETVB={x:0,y:0,w:1000,h:640}, NET_OV=null;
+
+async function renderNetwork(){
+  NET_OV = OV && currentPage==="network" ? OV : await API.overview();
+  OV=NET_OV; applyTop(NET_OV);
+  NETVB={x:0,y:0,w:1000,h:640};
+  $("#main").innerHTML=`
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>水網 Water Network</h1>
+    <span class="sub">依客戶 Annex 1B 水流向圖（2025-08）繪製・邏輯關係圖・點擊節點查看詳情</span>
+    <span style="margin-left:auto;display:flex;gap:6px">
+      <button class="back-btn" onclick="netZoom(1.25)">＋</button>
+      <button class="back-btn" onclick="netZoom(0.8)">－</button>
+      <button class="back-btn" onclick="NETVB={x:0,y:0,w:1000,h:640};netApplyVB()">重置</button>
+    </span>
+  </div>
+  <div class="mid-grid" style="grid-template-columns:1fr 320px">
+    <div class="panel" style="padding:8px">
+      <svg id="netSvg" width="100%" height="560" style="cursor:grab;touch-action:none">${bigNetworkSVG()}</svg>
+    </div>
+    <div class="panel" id="netDetail">
+      <h3>節點詳情</h3>
+      <div class="p-note">點擊左圖任何水塘、流量計（F）或分支節點</div>
+      <div class="placeholder" style="padding:18px"><b style="font-size:13px">未選擇節點</b></div>
+    </div>
+  </div>
+  <div class="legend" style="margin-top:10px">
+    <span><span class="lg"></span>已監測管線（主要總出水）</span>
+    <span><span class="lg future"></span>供水設計方向（未監測）</span>
+    <span><span class="lg-dot" style="background:var(--info)"></span>水塘3號系</span>
+    <span><span class="lg-dot" style="background:var(--r6)"></span>水塘6號系</span>
+  </div>`;
+  netApplyVB(); netBindPanZoom();
+}
+
+const NET_BRANCHES = {
+  R3:[["路邊水喉（往 Signpost）","Roadside taps to Signpost"],
+      ["TCA Tree Terrace・Dragon Pavilion","樹頂平台及龍亭一帶"],
+      ["Orchid Haven 蘭花園區","蘭花保育區及設施"],
+      ["Upper Canteen 儲水缸","Upper Canteen storage tanks"],
+      ["路邊水喉（往 Upper Canteen）","Roadside taps to Upper Canteen"]],
+  R6:[["雞舍・騾舍","Chicken House & Mule Stable"],
+      ["Raptor Sanctuary 猛禽園","猛禽保育設施"],
+      ["Kev Cages 後方梯田","Terraces behind Kev Cages"],
+      ["Farming Terraces（KL閘下農田）","KL Gate 下方農業梯田"],
+      ["下游供水網（花園・兩爬館・豬舍等）","Gardens, Reptile House, Pig Sty etc."]]
+};
+
+function bigNetworkSVG(){
+  const rs=NET_OV.reservoirs;
+  const R={R3:rs.find(r=>r.id==="R3"),R6:rs.find(r=>r.id==="R6")};
+  const cfg=[["R3",130,150,"#DCEFF8","#2E93C9","#3D7CA0",60],
+             ["R6",130,470,"#F4F1D6","#B9A800","#8A7F00",380]];
+  let s="";
+  s+=`<defs><marker id="nArrG" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0 0 L8 3.5 L0 7 z" fill="#1FA36D"/></marker>
+      <marker id="nArrGr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <path d="M0 0 L8 3.5 L0 7 z" fill="#9FB4AD"/></marker></defs>`;
+  for(const [rid,cx,cy,fill,stroke,txtc,y0] of cfg){
+    const r=R[rid];
+    const pv=r&&r.water_level_mm!=null?`${r.level_percent!=null?r.level_percent+'%｜':''}${(r.water_level_mm/1000).toFixed(3)} m`:"—";
+    const fv=r&&r.flow_rate_m3h!=null?r.flow_rate_m3h.toFixed(1):"—";
+    s+=`<g class="netnode" data-node="${rid}" style="cursor:pointer">
+      <ellipse cx="${cx}" cy="${cy}" rx="96" ry="52" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+      <text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="19" font-weight="900" fill="#0B3732">${r?r.name_zh:rid}</text>
+      <text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="${stroke}">${pv}</text></g>`;
+    s+=`<line x1="${cx+96}" y1="${cy}" x2="${cx+290}" y2="${cy}" stroke="#1FA36D" stroke-width="4.5" marker-end="url(#nArrG)"/>`;
+    s+=`<g class="netnode" data-node="F-${rid}" style="cursor:pointer">
+      <circle cx="${cx+190}" cy="${cy}" r="15" fill="#1FA36D"/>
+      <text x="${cx+190}" y="${cy+5}" text-anchor="middle" font-size="12" fill="#fff" font-weight="900">F</text>
+      <text x="${cx+190}" y="${cy-26}" text-anchor="middle" font-size="12.5" fill="#0F7A50" font-weight="700">主要總出水 ${fv} m³/h</text></g>`;
+    const jx=cx+296;
+    s+=`<circle cx="${jx}" cy="${cy}" r="5" fill="#5E7A73"/>`;
+    NET_BRANCHES[rid].forEach((b,i)=>{
+      const y=y0+i*46;
+      s+=`<path d="M${jx} ${cy} C${jx+90} ${cy} ${jx+110} ${y} ${jx+180} ${y}" fill="none"
+        stroke="#9FB4AD" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#nArrGr)"/>
+        <g class="netnode" data-node="${rid}-b${i}" style="cursor:pointer">
+        <circle cx="${jx+188}" cy="${y}" r="8" fill="#EDF2EF" stroke="#9FB4AD" stroke-width="1.6"/>
+        <text x="${jx+204}" y="${y+5}" font-size="14" fill="${txtc}">${b[0]}</text></g>`;
+    });
+  }
+  s+=`<text x="500" y="628" text-anchor="middle" font-size="12" fill="#9FB4AD" font-style="italic">灰色虛線＝供水設計方向（未安裝流量計，暫未能分拆各下游用量）</text>`;
+  return s;
+}
+
+function netApplyVB(){
+  const svg=$("#netSvg"); if(!svg) return;
+  svg.setAttribute("viewBox",`${NETVB.x} ${NETVB.y} ${NETVB.w} ${NETVB.h}`);
+}
+function netZoom(f){
+  const cx=NETVB.x+NETVB.w/2, cy=NETVB.y+NETVB.h/2;
+  NETVB.w=Math.max(250,Math.min(2000,NETVB.w/f));
+  NETVB.h=Math.max(160,Math.min(1280,NETVB.h/f));
+  NETVB.x=cx-NETVB.w/2; NETVB.y=cy-NETVB.h/2; netApplyVB();
+}
+function netBindPanZoom(){
+  const svg=$("#netSvg");
+  let drag=null;
+  svg.addEventListener("pointerdown",e=>{
+    const n=e.target.closest(".netnode");
+    if(n){ netShowDetail(n.dataset.node); return; }
+    drag={px:e.clientX,py:e.clientY,vx:NETVB.x,vy:NETVB.y};
+    svg.setPointerCapture(e.pointerId); svg.style.cursor="grabbing";
+  });
+  svg.addEventListener("pointermove",e=>{
+    if(!drag) return;
+    const rc=svg.getBoundingClientRect(), k=NETVB.w/rc.width;
+    NETVB.x=drag.vx-(e.clientX-drag.px)*k;
+    NETVB.y=drag.vy-(e.clientY-drag.py)*k;
+    netApplyVB();
+  });
+  svg.addEventListener("pointerup",()=>{drag=null;svg.style.cursor="grab";});
+  svg.addEventListener("wheel",e=>{
+    e.preventDefault(); netZoom(e.deltaY<0?1.15:0.87);
+  },{passive:false});
+}
+
+function netShowDetail(id){
+  const rs=NET_OV.reservoirs, el=$("#netDetail");
+  const detail = (title,rows,extra="")=>`
+    <h3>節點詳情</h3><div class="p-note">${title}</div>
+    <table class="dev">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>${extra}`;
+  if(id==="R3"||id==="R6"){
+    const r=rs.find(x=>x.id===id), dir=DIRS[r.direction]||DIRS.unknown;
+    el.innerHTML=detail(`${r.name_zh} ${r.name_en}`,[
+      ["水位",r.level_percent==null?"—":`${r.level_percent}%（${(r.water_level_mm/1000).toFixed(2)} m）`],
+      ["即時流量",r.flow_rate_m3h==null?"—":r.flow_rate_m3h.toFixed(2)+" m³/h"],
+      ["方向",`<span class="dir-badge ${dir.cls}" style="font-size:12.5px">${dir.icon} ${dir.txt}</span>`],
+      ["今日累積出水",r.today_out_m3==null?"—":r.today_out_m3+" m³"],
+      ["24小時水位變化",r.change_24h_mm==null?"—":(r.change_24h_mm>0?"+":"")+r.change_24h_mm+" mm"],
+      ["讀數狀態",measurementBadge(r,'level')+' '+measurementBadge(r,'flow')],
+    ],`<button class="back-btn" style="margin-top:12px" onclick="go('${id}')">開啟${r.name_zh}詳情 →</button>`);
+  }else if(id.startsWith("F-")){
+    const rid=id.slice(2), r=rs.find(x=>x.id===rid);
+    el.innerHTML=detail(`${r.name_zh}・主要總出水流量計`,[
+      ["位置","出水總管（水塘出口）"],
+      ["即時流量",r.flow_rate_m3h==null?"—":r.flow_rate_m3h.toFixed(2)+" m³/h"],
+      ["今日累積",r.today_out_m3==null?"—":r.today_out_m3+" m³"],
+      ["感應器","超聲波流量計・RS485/Modbus"],
+      ["上傳路徑","Field Node → 現場 WiFi → 伺服器"],
+    ]);
+  }else{
+    const m=id.match(/^(R\d)-b(\d)$/);
+    if(m){
+      const b=NET_BRANCHES[m[1]][+m[2]];
+      el.innerHTML=detail(`分支：${b[0]}`,[
+        ["說明",b[1]],
+        ["水源",m[1]==="R3"?"水塘3號":"水塘6號"],
+        ["監測狀態",'<span class="no-data">未安裝流量計</span>'],
+        ["備註","目前只監測主要總出水，未能分拆此分支用量；日後可加裝分支流量計"],
+      ]);
+    }
+  }
+}
+
+/* ═════════ 設備狀態完整頁 ═════════ */
+const DEV_KIND_ZH={node:"Field Node",network:"網絡設備",server:"伺服器",sensor:"感應器"};
+let DEV_OPEN=null;
+
+function meshEscape(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function meshSignal(health){
+  return health.nodes.length?health.nodes.map(n=>
+    `SNR ${n.snr_db==null?'—':Number(n.snr_db).toFixed(1)} dB · ${n.hops_away??'—'} hops`+
+    (n.heard_age_seconds==null||n.heard_age_seconds>1800?(LANG==='en'?' (stale)':'（通訊逾時）'):'')
+  ).join('<br>'):'—';
+}
+function loraWord(zh,en){return LANG==='en'?en:zh;}
+function loraTime(value){
+  if(!value)return '—';
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?'—':meshEscape(d.toLocaleString(LANG==='en'?'en-GB':'zh-HK',
+    {timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}));
+}
+function loraBadge(label,tone='warn'){
+  return `<span class="pill ${tone==='ok'?'online':tone==='crit'?'offline':'alert-warn'}"><span class="dot ${tone}"></span>${meshEscape(label)}</span>`;
+}
+function loraError(code){
+  const errors={http_401:loraWord('Base 連接驗證失敗','Base authentication failed'),
+    http_403:loraWord('Base 存取被拒絕','Base access denied'),
+    token_unavailable:loraWord('Base 連接尚未配置','Base connection is not configured'),
+    unreachable:loraWord('Base 暫時未能連接','Base is currently unreachable'),
+    invalid_response:loraWord('設備回覆未能識別','Unrecognized device response'),
+    timeout:loraWord('讀取逾時','Read timed out')};
+  return errors[code]||meshEscape(code||'—');
+}
+function loraBaseLabel(data){
+  if(!data||data.client_error)return loraWord('未能確認','Cannot confirm');
+  if(!data.monitor?.online)return loraWord('監察未更新','Monitor is stale');
+  if(!data.api?.reachable)return loraWord('無法連接','Unreachable');
+  if(data.base?.connected)return loraWord('已連接','Connected');
+  const states={no_device:loraWord('設備未連接','No device'),discovering:loraWord('搜尋中','Discovering'),
+    selecting:loraWord('等待選擇設備','Select a device'),connecting:loraWord('連接中','Connecting'),
+    reboot_required:loraWord('需要重新啟動','Restart required'),reconnecting:loraWord('重連中','Reconnecting'),
+    fault:loraWord('設備故障','Device fault')};
+  return states[data.base?.connection_state]||loraWord('Base 未就緒','Base is not ready');
+}
+function applyLoRaTop(data){
+  const good=!!(data?.base?.connected&&!data.client_error), label=loraBaseLabel(data);
+  const tone=good?'ok':!data||data.client_error||!data.monitor?.online?'warn':'crit';
+  $('#gwTxt').textContent='Base · '+label;
+  $('#gwPill').querySelector('.dot').className='dot '+tone;
+  const summary=$('#baseSummaryValue');
+  if(summary)summary.innerHTML=`<span class="stat-${tone}">${meshEscape(label)}</span>`;
+}
+function sosPanelShell(){
+  return `<section id="sosStatusPanel" class="panel sos-panel">${sosPanel(LORA_VIEW)}</section>`;
+}
+function sosRelative(value){
+  const diff=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));
+  if(!Number.isFinite(diff))return '—';
+  if(diff<5)return loraWord('剛剛','Just now');
+  if(diff<60)return loraWord(diff+' 秒前',diff+' sec ago');
+  if(diff<3600)return loraWord(Math.floor(diff/60)+' 分鐘前',Math.floor(diff/60)+' min ago');
+  if(diff<86400)return loraWord(Math.floor(diff/3600)+' 小時前',Math.floor(diff/3600)+' hr ago');
+  return loraWord(Math.floor(diff/86400)+' 日前',Math.floor(diff/86400)+' days ago');
+}
+function sosIllustration(state){
+  return `<div class="sos-device ${state}" role="img" aria-label="${meshEscape(loraWord('SOS 實體按鍵','Physical SOS button'))}">
+    <svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12 132 122 168 211 124 101 89Z" fill="#E7ECE9" stroke="#CAD6CF"/>
+      <path d="M12 132v5l110 36 89-44v-5l-89 44Z" fill="#D2DCD6"/>
+      <path d="M32 84 97 107 158 77v40l-61 31-65-23Z" fill="#303B48" stroke="#25303A"/>
+      <path d="M97 107v41l61-31V77Z" fill="#202D39"/>
+      <path d="M32 69 94 44 158 66 97 96Z" fill="#F5D34F" stroke="#C8A72F"/>
+      <path d="M32 69v16l65 24V96Z" fill="#EABF36"/>
+      <path d="M97 96v13l61-31V66Z" fill="#D9A929"/>
+      <ellipse cx="96" cy="67" rx="31" ry="11" fill="#28323A"/>
+      <path d="M66 47v17c0 13 60 13 60 0V47Z" fill="#343C43"/>
+      <path d="M68 53q29 10 56 0m-56 5q29 10 56 0m-56 5q29 10 56 0" fill="none" stroke="#707A7D" stroke-width="2"/>
+      <g class="sos-cap-svg"><path d="M54 34v11c0 20 84 20 84 0V34Z" fill="#BD3538" stroke="#A12A30"/>
+        <ellipse cx="96" cy="34" rx="42" ry="17" fill="#EE655B" stroke="#B23D3E" stroke-width="2"/>
+        <path d="M67 28q26-13 54 1" fill="none" stroke="#F69B8F" stroke-width="2"/>
+        <text x="96" y="38" text-anchor="middle" fill="white" font-size="13" font-weight="700" font-family="Arial">SOS</text></g>
+      <ellipse cx="44" cy="71" rx="4" ry="2.5" fill="#DDE1D9" stroke="#A7B2AA"/>
+      <ellipse cx="145" cy="69" rx="4" ry="2.5" fill="#DDE1D9" stroke="#A7B2AA"/>
+      <path d="M54 118q14 8 22-1m37 4q13 4 25-7" stroke="#71808A" fill="none"/>
+      <path d="M147 117q14 19 29 12" fill="none" stroke="#647569" stroke-width="2"/>
+      <path d="M167 108 184 100 202 107 185 117Z" fill="#FAFCFA" stroke="#BECBC2"/>
+      <path d="M167 108v25l18 10v-26Z" fill="#E5ECE7" stroke="#BECBC2"/>
+      <path d="M185 117v26l17-10v-26Z" fill="#D5E0D8" stroke="#BECBC2"/>
+      <path d="M183 104V58" stroke="#879B8E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M183 58V31" stroke="#C9D3CA" stroke-width="2" stroke-linecap="round"/>
+    </svg></div>`;
+}
+function sosPanel(data){
+  const word=loraWord;
+  const heading=`<div class="lora-head"><h3>${word('SOS 緊急求助','SOS emergency button')}</h3>
+    <button class="back-btn" onclick="refreshLoRa()">${word('重新整理','Refresh')}</button></div>`;
+  if(!data)return heading+`<div class="p-note">${word('正在取得實體按鍵狀態…','Loading physical button status…')}</div>`;
+  const buttons=data.buttons||[];
+  const connected=!!(!data.client_error&&data.monitor?.online&&data.base?.connected&&data.buttons_query?.ok);
+  let warning='';
+  if(data.client_error)warning=word('未能取得最新狀態，請檢查網絡後重新整理。','Cannot refresh status. Check your connection and try again.');
+  else if(!data.monitor?.online)warning=word('監察未更新，暫時未能確認實體按鍵狀態。','The monitor is stale. Physical button state cannot be confirmed.');
+  else if(!data.base?.connected)warning=word('Base 尚未連接，暫時未能確認實體按鍵狀態。','Base is not connected. Physical button state cannot be confirmed.');
+  else if(!data.buttons_query?.ok)warning=word('未能取得按鍵最新狀態。','The latest button state is unavailable.');
+  const labels={pressed:word('SOS 已觸發','SOS activated'),released:word('待命・已放開','Standby · released'),unknown:word('狀態待確認','State unconfirmed')};
+  return heading+`${warning?`<div class="lora-note warning">${warning}</div>`:''}`+
+    (buttons.map(button=>{
+      const state=connected?button.state:'unknown', pressed=state==='pressed';
+      const recent=connected&&button.contact_recent;
+      const last=button.last_reported_state||'unknown';
+      const count=Number.isInteger(button.press_count)?button.press_count.toLocaleString(LANG==='en'?'en-GB':'zh-HK'):'—';
+      const fresh=(SOS_NEW.get(button.button_id)||0)>performance.now();
+      return `<article class="sos-item ${fresh?'sos-received':''} ${pressed?'sos-held':''}" data-sos-button="${meshEscape(button.button_id)}">
+        <div class="sos-grid"><div class="sos-visual">
+          ${sosIllustration(state)}
+        </div><div>
+          <div class="sos-caption">${word('實體按鍵最後回報','Last reported physical state')}${fresh?`<span class="sos-new-label">${word('收到按下','Press received')}</span>`:''}</div>
+          <div class="sos-state ${state}" data-sos-state="${state}">${labels[state]||labels.unknown}</div>
+          ${!connected&&last!=='unknown'?`<div class="sos-caption" style="color:${last==='pressed'?'var(--crit)':'var(--muted)'}">${word('上次回報：','Previous report: ')}${labels[last]}</div>`:''}
+          <div class="sos-meta"><div><div class="lbl">${word('累計按下次數','Total presses')}</div><div class="value" data-sos-count>${count}</div></div>
+            <div><div class="lbl">${word('最後按下（香港時間）','Last press (HKT)')}</div><div class="value">${loraTime(button.last_press_at)}</div></div></div>
+          <div class="sos-caption">${word('最後狀態更新（香港時間）','Last state change (HKT)')} · ${loraTime(button.last_changed_at)}</div>
+          ${!recent?`<div class="sos-caption">${word('最近通訊未確認','Recent node communication unconfirmed')}</div>`:''}
+        </div><div class="sos-history-wrap">
+          <div class="sos-history-title">${word('最近按下紀錄','Recent presses')}</div>
+          <div class="sos-history"><table class="dev"><thead><tr><th>${word('時間（香港時間）','Time (HKT)')}</th><th>${word('事件','Event')}</th></tr></thead><tbody>
+            ${(button.events||[]).map(event=>`<tr><td>${loraTime(event.at)}</td><td>${word('按下','Pressed')} × ${meshEscape(event.presses)}<br><span class="sos-relative" data-sos-time="${meshEscape(event.at)}">${sosRelative(event.at)}</span></td></tr>`).join('')||
+              `<tr><td colspan="2" class="no-data">${word('暫無按下紀錄','No presses recorded')}</td></tr>`}
+          </tbody></table></div>
+        </div></div></article>`;
+    }).join('')||`<div class="placeholder">${word(data.buttons_query?.ok?'控制台尚未配置 SOS 按鍵。':'尚未取得 SOS 按鍵資料。',data.buttons_query?.ok?'No SOS buttons configured in the Console.':'SOS button data has not been received.')}</div>`)+
+    `<div class="sos-caption">${word('按下觸發 SOS，放開恢復待命 · 顯示最近 20 筆紀錄 · 香港時間',
+      'Press activates SOS; release restores standby · 20 recent reports · Hong Kong time')}</div>`;
+}
+function loraPanelShell(){
+  return `<div id="loraStatusPanel" class="panel lora-panel">${loraPanel(LORA_VIEW)}</div>`;
+}
+function loraPanel(data){
+  const word=loraWord;
+  const header=`<div class="lora-head"><h3>${word('LoRa 連接狀態','LoRa connection status')}</h3>
+    <button class="back-btn" onclick="refreshLoRa()">${word('重新整理','Refresh')}</button></div>`;
+  if(!data)return header+`<div class="p-note">${word('正在取得 Base 及感應器狀態…','Loading Base and sensor status…')}</div>`;
+  const monitor=!!data.monitor?.online&&!data.client_error, api=monitor&&data.api?.reachable,
+    connected=api&&data.base?.connected, sensors=data.sensors||[];
+  const states={good:word('最近讀取成功','Recent read succeeded'),failed:word('讀取失敗','Read failed'),
+    stale:word('讀數逾時','Reading is stale'),missing:word('未有讀數','No reading'),
+    invalid_time:word('設備時間異常','Device time is invalid'),monitor_stale:word('狀態未更新','Status is stale'),
+    api_unavailable:word('連線未能確認','Connection unavailable'),base_unavailable:word('Base 未連接','Base not connected'),
+    query_failed:word('未能取得狀態','Status unavailable')};
+  const model={water_meter:word('流量計','Flow meter'),ultrasonic_level:word('水位感應器','Level sensor')};
+  const good=sensors.filter(s=>s.state==='good'&&connected&&!data.client_error).length;
+  let warning='';
+  if(data.client_error)warning=word('未能取得平臺最新狀態，請檢查網絡後重新整理。','Cannot refresh status. Check your connection and try again.');
+  else if(!monitor)warning=word('監察程式未有最新回報，以下時間為上次保存的紀錄。','The monitor has not reported recently. Times below are from the last saved snapshot.');
+  else if(!api)warning=loraError(data.api?.error);
+  else if(!data.sensors_query?.ok)warning=loraError(data.sensors_query?.error);
+  return header+`
+    <div class="lora-cards ${SHOW_API_DETAILS?'api-visible':''}">
+      <div class="lora-card"><div class="lora-card-line"><span class="lbl">Base</span>
+        ${loraBadge(loraBaseLabel(data),connected?'ok':monitor?'crit':'warn')}</div>
+        <div class="detail">${word('最後確認連接','Last confirmed connection')} · ${loraTime(data.base?.last_connected_at)}</div></div>
+      ${SHOW_API_DETAILS?`<div class="lora-card"><div class="lbl">${word('API 通道','API connection')}</div>
+        ${loraBadge(api?word('可讀取','Accessible'):monitor?word('無法讀取','Unavailable'):word('未能確認','Cannot confirm'),api?'ok':monitor?'crit':'warn')}
+        <div class="detail">${word('最後成功查詢','Last successful query')}<br>${loraTime(data.api?.last_success_at)}</div></div>`:''}
+      <div class="lora-card"><div class="lora-card-line"><span class="lbl">${word('感應器最近讀取成功','Sensors with a recent successful read')}</span>
+        <span class="lora-count">${good} / ${sensors.length}</span></div>
+        <div class="detail">${word('監察更新','Monitor updated')} · ${loraTime(data.monitor?.checked_at)}</div></div>
+    </div>
+    ${warning?`<div class="lora-note warning" role="status">${warning}</div>`:''}
+    <div class="lora-scroll"><table class="dev"><thead><tr>
+      <th>${word('感應器／節點','Sensor / node')}</th><th>${word('讀取狀態','Read status')}</th>
+      <th>${word('最後成功讀數（香港時間）','Last successful reading (HKT)')}</th>
+      <th>${word('最近失敗（香港時間）','Most recent failure (HKT)')}</th></tr></thead><tbody>
+    ${sensors.map(s=>{
+      const state=data.client_error?'query_failed':s.state;
+      return `<tr data-lora-sensor="${meshEscape(s.sensor_id)}"><td><div class="lora-name">${meshEscape(s.name||s.sensor_id)}</div>
+        <div class="sig">${meshEscape(model[s.model]||s.model||'—')} · ${meshEscape(s.node_alias||s.node_num||'—')}</div></td>
+        <td>${loraBadge(states[state]||states.query_failed,state==='good'?'ok':state==='failed'?'crit':'warn')}</td>
+        <td>${loraTime(s.last_success_at)}</td><td>${loraTime(s.last_failure_at)}
+        ${s.last_failure_at?`<div class="sig">${loraError(s.failure_reason)}</div>`:''}</td></tr>`;
+    }).join('')||`<tr><td colspan="4" class="no-data">${word(data.sensors_query?.ok?'控制台未有已配置的感應器。':'尚未取得感應器清單。',data.sensors_query?.ok?'No configured sensors in the Console.':'Sensor list has not been received.')}</td></tr>`}
+    </tbody></table></div>
+    <div class="lora-note">${word('每 5 秒自動更新 · 所有時間為香港時間 · 超過 15 分鐘未有成功讀數會標示「讀數逾時」。',
+      'Updates every 5 seconds · All times are HKT · Readings older than 15 minutes are marked stale.')}</div>
+    <div class="lora-note">${word('連接正常只表示通道及設備就緒；感應器須有新的成功讀數，才會顯示讀取正常。',
+      'A connected Base confirms device readiness. A sensor needs a recent successful reading to show a healthy read status.')}</div>`;
+}
+function acceptLoRa(data){
+  const incoming=Date.parse(data.monitor?.checked_at), previous=Date.parse(LORA_VIEW?.monitor?.checked_at);
+  if(Number.isFinite(incoming)&&Number.isFinite(previous)&&incoming<previous)return;
+  const now=performance.now(), server=Date.parse(data.server_time)||Date.now();
+  for(const button of data.buttons||[]){
+    const old=SOS_SEEN.get(button.button_id), when=Date.parse(button.last_press_at);
+    if(old&&button.press_count>old.count&&button.last_press_at!==old.at&&Number.isFinite(when)&&
+       server-when>=-60000&&server-when<=30000&&data.buttons_query?.ok&&data.base?.connected&&!data.client_error){
+      SOS_NEW.set(button.button_id,now+1250);
+      const id=button.button_id;
+      setTimeout(()=>{
+        if((SOS_NEW.get(id)||0)>performance.now())return;
+        document.querySelectorAll('[data-sos-button]').forEach(row=>{
+          if(row.dataset.sosButton===id){row.classList.remove('sos-received');row.querySelectorAll('.sos-new-label').forEach(el=>el.remove());}
+        });
+      },1300);
+    }
+    SOS_SEEN.set(button.button_id,{count:button.press_count,at:button.last_press_at});
+  }
+  LORA_VIEW=data;
+  const panel=$('#loraStatusPanel');
+  if(panel)panel.innerHTML=loraPanel(data);
+  const sos=$('#sosStatusPanel');
+  if(sos){
+    const signature=JSON.stringify([LANG,data.client_error,data.monitor?.online,data.base?.connected,data.buttons_query?.ok,data.buttons]);
+    if(sos.dataset.signature!==signature){
+      const positions=new Map([...sos.querySelectorAll('[data-sos-button]')].map(row=>[row.dataset.sosButton,row.querySelector('.sos-history')?.scrollTop||0]));
+      sos.innerHTML=sosPanel(data);sos.dataset.signature=signature;
+      sos.querySelectorAll('[data-sos-button]').forEach(row=>{
+        const history=row.querySelector('.sos-history');if(history)history.scrollTop=positions.get(row.dataset.sosButton)||0;
+      });
+    }
+  }
+  applyLoRaTop(data);
+}
+function startLoRaStream(){
+  if(LORA_STREAM||!window.EventSource)return;
+  LORA_STREAM=new EventSource('/api/v1/lora/events');
+  LORA_STREAM.addEventListener('lora.status',event=>{
+    try{const data=JSON.parse(event.data);LORA_EVENT_AT=performance.now();acceptLoRa(data);}catch(error){}
+  });
+  LORA_STREAM.onerror=()=>{LORA_EVENT_AT=0;refreshLoRa();};
+}
+async function refreshLoRa(){
+  if(LORA_PENDING)return;
+  LORA_PENDING=true;
+  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+    const data=await API._get('/api/v1/lora/status',{signal:controller.signal});
+    LORA_HTTP_AT=performance.now();acceptLoRa(data);
+  }catch(error){
+    if(String(error).includes('401'))return;
+    if(!LORA_EVENT_AT||performance.now()-LORA_EVENT_AT>10000)acceptLoRa({...(LORA_VIEW||{}),client_error:true});
+  }finally{
+    clearTimeout(timeout); LORA_PENDING=false;
+  }
+}
+function meshPanel(status){
+  if(!status?.enabled)return '';
+  const en=LANG==='en', word=(zh,english)=>en?english:zh;
+  const states={good:word('正常','Good'),failed:word('讀取失敗','Read failed'),stale:word('讀數逾時','Stale'),
+    missing:word('尚未有讀數','No sample'),invalid:word('讀數無效','Invalid')};
+  return status.gateways.map(g=>`<div class="panel" style="margin-bottom:14px">
+    <h3>LoRa Mesh <span style="font-size:12px;color:var(--muted)">${meshEscape(g.gateway_id)}</span></h3>
+    <div class="p-note">${word('閘道主機','Gateway')}: <b>${g.bridge_online?'Online':'Offline'}</b> ｜
+      Base: <b>${g.online?'Online':'Offline'}</b> ｜ ${word('待上傳','Pending uploads')}: ${g.pending_uploads} ｜
+      ${word('需檢查的記錄','Records needing review')}: ${g.blocked_uploads}</div>
+    <div style="overflow-x:auto"><table class="dev" style="min-width:580px"><tr>
+      <th>${word('水塘／感應器','Reservoir / sensor')}</th><th>${word('採集狀態','Acquisition')}</th>
+      <th>${word('最後成功讀取（香港時間）','Last successful read (HKT)')}</th><th>LoRa</th></tr>
+      ${g.sensors.map(s=>`<tr><td>${meshEscape(s.reservoir_id)} / ${s.kind==='level'?word('水位','Level'):word('流量','Flow')}</td>
+        <td style="color:${g.online&&s.sample_fresh?'var(--ok)':'var(--crit)'}">${!g.bridge_online?word('閘道離線','Gateway offline'):!g.online?word('Base 離線','Base offline'):s.state==='good'&&!s.sample_fresh?states.stale:states[s.state]||meshEscape(s.state)}</td>
+        <td>${s.completed_at?meshEscape(new Date(s.completed_at).toLocaleString(en?'en-GB':'zh-HK',{timeZone:'Asia/Hong_Kong',hour12:false})):'—'}</td>
+        <td>${meshSignal({nodes:g.nodes.filter(n=>n.device_id===s.device_id&&(s.node_num==null||n.node_num===s.node_num))})}</td></tr>`).join('')}
+    </table></div></div>`).join('');
+}
+async function renderDevices(){
+  const d=await API._get("/api/v1/devices");
+  if(currentPage!=="devices")return;
+  window.BAT_CAP=d.bat_capacity_ah;
+  const isAdmin=d.role==="admin";
+  $("#main").innerHTML=`
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>設備狀態 Device Health</h1>
+    <button class="back-btn" onclick="go('availability')">${loraWord('配件在線狀態及離線報表','Accessory connectivity and outage report')} →</button>
+    <span class="sub">${loraWord('Base 連接、感應器讀取及最後更新時間','Base connection, sensor reads and last update times')}</span>
+  </div>
+  ${sosPanelShell()}
+  ${loraPanelShell()}
+  <div class="panel" style="margin-bottom:14px;overflow-x:auto">
+    <table class="dev" id="devTbl" style="min-width:850px">
+      <tr><th>設備</th><th>類型 / 位置</th><th>狀態</th><th>最後心跳</th>
+          <th>電池 / 供電</th><th>太陽能</th><th>WiFi / LoRa</th><th>封包成功率</th><th>Firmware</th>
+          ${isAdmin?'<th style="width:120px"></th>':''}</tr>
+      ${d.devices.length? d.devices.map(v=>devFullRow(v,isAdmin)).join("")
+        : `<tr><td colspan="10" style="color:var(--muted)">暫無設備。裝置首次上報會自動註冊，亦可在下方手動新增。</td></tr>`}
+    </table>
+  </div>
+  ${isAdmin?`
+  <div class="panel">
+    <h3 id="devFormTitle">新增設備</h3>
+    <div class="p-note">裝置上報時會自動註冊；此處可手動新增、或修改自動註冊裝置的名稱位置。device_id 需與上報一致。</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;align-items:center">
+      <input id="dvId" placeholder="device_id（如 KFBG-R3-NODE01）" style="width:220px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      <input id="dvName" placeholder="名稱" style="width:150px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      <input id="dvLoc" placeholder="位置說明" style="width:200px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      <select id="dvKind" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+        <option value="node">Field Node</option><option value="sensor">感應器</option>
+        <option value="network">網絡設備</option>
+        <option value="server">伺服器</option></select>
+      <select id="dvRes" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+        <option value="">不屬水塘</option><option value="R3">水塘3號</option>
+        <option value="R6">水塘6號</option></select>
+      <label style="display:inline-flex;align-items:center;gap:4px">
+        <input type="checkbox" id="dvMains"> 市電供電</label>
+      <button class="back-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" onclick="saveDevice()">儲存</button>
+      <button class="back-btn" onclick="clearDevForm()">清空</button>
+    </div>
+  </div>`:''}`;
+  await refreshLoRa();
+}
+function devFullRow(v,isAdmin){
+  const st=v.status==="online"
+    ?'<span style="color:#0F7A50;font-weight:700"><span class="dot ok"></span> Online</span>'
+    :'<span style="color:#A83232;font-weight:700"><span class="dot crit"></span> Offline</span>';
+  let power;
+  if(v.mains) power="市電供電";
+  else if(v.batt==null) power='<span class="no-data">未有量度</span>';
+  else{
+    const cap=parseFloat(window.BAT_CAP||0);
+    const ah=cap>0?`<span style="color:var(--muted);font-size:11px"> ≈${Math.round(v.batt*cap/100)}AH</span>`:"";
+    power=`<span class="batt ${v.batt<25?'low':''}"><span class="bar"><i style="width:${v.batt}%"></i></span>${Math.round(v.batt)}%${v.charging?' ☀':''}</span>${ah}`;
+  }
+  const clickable=v.kind==="node" && !v.mesh;
+  const admin=isAdmin?`<td style="white-space:nowrap">
+      <button class="back-btn" style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();editDevice('${v.device_id}')">編輯</button>
+      <button class="back-btn" style="font-size:11px;padding:3px 8px;color:var(--crit)" onclick="event.stopPropagation();delDevice('${v.device_id}')">刪除</button>
+    </td>`:"";
+  return `<tr ${clickable?`style="cursor:pointer" onclick="devToggle('${v.device_id}',this)"`:""} data-dev='${JSON.stringify({id:v.device_id,name:v.name,loc:v.loc,kind:v.kind,res:v.reservoir_id,mains:v.mains}).replace(/'/g,"&#39;")}'>
+    <td><b>${v.name}</b><div style="font-size:10.5px;color:var(--muted)">${v.device_id}</div></td>
+    <td>${DEV_KIND_ZH[v.kind]||v.kind}<div style="font-size:10.5px;color:var(--muted)">${v.loc||''}${v.last_value?' ・ <b style="color:var(--info)">'+v.last_value+'</b>':''}</div></td>
+    <td>${st}</td>
+    <td>${v.heartbeat_min_ago==null?(v.mains?"—":'<span class="no-data">—</span>'):v.heartbeat_min_ago+" 分鐘前"}</td>
+    <td>${power}</td>
+    <td>${v.solar==null?"—":v.solar+" V"+(v.charging?" 充電中":"")}</td>
+    <td>${v.mesh?meshSignal(v.mesh):v.rssi==null?"—":Math.round(v.rssi)+" dBm"+(v.rssi<-68?" ⚠":"")}</td>
+    <td>${v.packet==null?"—":v.packet+"%"}</td>
+    <td>${v.fw||"—"}</td>${admin}</tr>`;
+}
+function clearDevForm(){
+  ["dvId","dvName","dvLoc"].forEach(k=>$("#"+k).value="");
+  $("#dvKind").value="node"; $("#dvRes").value=""; $("#dvMains").checked=false;
+  $("#dvId").disabled=false; $("#devFormTitle").textContent="新增設備";
+}
+function editDevice(id){
+  const tr=[...document.querySelectorAll("#devTbl tr[data-dev]")]
+    .find(x=>JSON.parse(x.dataset.dev.replace(/&#39;/g,"'")).id===id);
+  if(!tr) return;
+  const v=JSON.parse(tr.dataset.dev.replace(/&#39;/g,"'"));
+  $("#dvId").value=v.id; $("#dvId").disabled=true;
+  $("#dvName").value=v.name||""; $("#dvLoc").value=v.loc||"";
+  $("#dvKind").value=v.kind||"node"; $("#dvRes").value=v.res||"";
+  $("#dvMains").checked=!!v.mains;
+  $("#devFormTitle").textContent="編輯設備："+v.id;
+  window.scrollTo(0,document.body.scrollHeight);
+}
+async function saveDevice(){
+  const id=$("#dvId").value.trim();
+  if(!id){ toast("請填 device_id"); return; }
+  await postJSON("/api/v1/devices",{device_id:id,name:$("#dvName").value,
+    loc:$("#dvLoc").value,kind:$("#dvKind").value,
+    reservoir_id:$("#dvRes").value||null,mains:$("#dvMains").checked});
+  toast("已儲存設備"); await renderDevices();
+}
+async function delDevice(id){
+  if(!confirm(`確定刪除設備 ${id}？歷史遙測數據會保留。`)) return;
+  await postJSON(`/api/v1/devices/${encodeURIComponent(id)}`,undefined,"DELETE");
+  toast("已刪除"); await renderDevices();
+}
+async function devToggle(id,tr){
+  const old=document.getElementById("devExpand");
+  const was=DEV_OPEN;
+  if(old) old.remove();
+  DEV_OPEN=null;
+  if(was===id) return;
+  DEV_OPEN=id;
+  const row=document.createElement("tr");
+  row.id="devExpand";
+  row.innerHTML=`<td colspan="9" style="background:#F6FAF8;padding:14px">
+    <div style="font-weight:700;color:var(--primary);margin-bottom:8px">${id}・過去7日</div>
+    <div class="chart-wrap"><svg id="devChart" width="100%" height="200"></svg>
+    <div class="chart-tip" id="devTip"></div></div>
+    <div class="legend" style="margin-top:6px">
+      <span><span class="lg" style="border-color:#1FA36D"></span>電池 %</span>
+      <span><span class="lg" style="border-color:#E69A2D"></span>太陽能電壓（V×5 顯示）</span>
+      <span><span class="lg" style="border-color:#2E93C9"></span>WiFi 訊號（dBm＋100 顯示，越高越好）</span>
+    </div></td>`;
+  tr.after(row);
+  const h=await API._get(`/api/v1/devices/${id}/history?range=7d`);
+  const labels=h.labels.map((t,i)=>i%24===0?t.split(" ")[0]:"");
+  drawSeries($("#devChart"),$("#devTip"),labels,[
+    {name:"電池",data:h.batt,axis:"L",color:"#1FA36D",w:2.4},
+    {name:"太陽能 V×5",data:h.solar.map(v=>v==null?null:+(v*5).toFixed(1)),axis:"L",color:"#E69A2D",w:1.8},
+    {name:"WiFi dBm+100",data:h.rssi.map(v=>v==null?null:+(v+100).toFixed(1)),axis:"L",color:"#2E93C9",w:1.8},
+  ],[0,100]);
+}
+
+/* ═════════ 出水位置頁 ═════════ */
+async function renderOutlets(){
+  const d=await API._get("/api/v1/outlets");
+  $("#main").innerHTML=`
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>出水位置 Reservoirs & Outlets</h1>
+    <span class="sub">第一階段每塘只有「主要總出水」；日後加裝分支流量計後此頁自動擴展</span>
+  </div>
+  <div class="res-grid">
+    ${d.outlets.map(outletCard).join("")}
+  </div>
+  <div class="panel">
+    <h3>未來擴充</h3>
+    <div class="p-note" style="margin-bottom:0">規格已預留多 Outlet 支援：每個出水口獨立流量計、分區用量比較、
+      「總出水 vs 分支合計」差異偵測（協助發現滲漏）。加裝硬件後由設定頁新增 Outlet 即可，毋須改程式。</div>
+  </div>`;
+}
+function outletCard(o){
+  const dir=DIRS[o.direction]||DIRS.unknown;
+  const sp=o.spark||[], n=sp.length;
+  let pts="";
+  if(n>1){
+    const mn=Math.min(...sp), mx=Math.max(...sp);
+    pts=sp.map((v,i)=>`${(i/(n-1)*300).toFixed(1)},${(52-((v-mn)/((mx-mn)||1))*44).toFixed(1)}`).join(" ");
+  }
+  return `
+  <div class="res-card ${o.reservoir_id==='R6'?'r6':''}">
+    <div class="res-head">
+      <h2>${o.name_zh}</h2><span class="en-name">${o.outlet_name}</span>
+      <span class="upd">更新於 ${o.updated_min_ago==null?'—':o.updated_min_ago+' 分鐘前'}</span>
+    </div>
+    <div class="metric-grid">
+      <div class="metric"><div class="m-lbl">即時流量</div>
+        <div class="m-val">${fmt(o.flow_rate_m3h)}<small>m³/h</small></div></div>
+      <div class="metric"><div class="m-lbl">方向</div>
+        <div class="m-val"><span class="dir-badge ${dir.cls}">${dir.icon} ${dir.txt}</span></div></div>
+      <div class="metric"><div class="m-lbl">今日</div>
+        <div class="m-val">${fmt(o.today_m3)}<small>m³</small></div></div>
+      <div class="metric"><div class="m-lbl">昨日</div>
+        <div class="m-val">${fmt(o.yesterday_m3)}<small>m³</small></div></div>
+      <div class="metric wide"><div class="m-lbl">本月累積</div>
+        <div class="m-val">${o.month_m3==null?'<span class="no-data">—</span>':Math.round(o.month_m3)}<small>m³</small></div></div>
+      <div class="metric wide"><div class="m-lbl">過去24小時流量</div>
+        ${pts?`<svg width="100%" height="56" viewBox="0 0 300 56" preserveAspectRatio="none">
+          <polyline points="${pts}" fill="none" stroke="#1FA36D" stroke-width="2" stroke-linejoin="round"/></svg>`
+        :'<span class="no-data">暫無數據</span>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ═════════ 報表頁 ═════════ */
+let REP={kind:"daily",date:"",month:""};
+
+async function renderReports(){
+  const today=new Date(), pad=n=>String(n).padStart(2,"0");
+  const dstr=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+  const mstr=`${today.getFullYear()}-${pad(today.getMonth()+1)}`;
+  if(!REP.date) REP.date=dstr;
+  if(!REP.month) REP.month=mstr;
+  $("#main").innerHTML=`
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>報表 Reports</h1>
+    <button class="back-btn" onclick="go('availability')">${loraWord('配件離線／恢復報表','Accessory outage / recovery report')} →</button>
+    <span class="sub">日報／週報／月報・即時生成・可匯出 XLSX（Email 排程於下一階段提供）</span>
+  </div>
+  <div class="panel" style="margin-bottom:14px">
+    <h3>報表條件</h3>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px">
+      <span class="seg" id="repSeg">
+        <button data-v="daily" class="${REP.kind==='daily'?'on':''}">日報</button>
+        <button data-v="weekly" class="${REP.kind==='weekly'?'on':''}">週報（截至所選日期）</button>
+        <button data-v="monthly" class="${REP.kind==='monthly'?'on':''}">月報</button>
+      </span>
+      <span id="repDateWrap"><input type="date" id="repDate" value="${REP.date}"
+        style="padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit"></span>
+      <span id="repMonthWrap" style="display:none"><input type="month" id="repMonth" value="${REP.month}"
+        style="padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit"></span>
+      <button class="back-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" onclick="runReport()">生成</button>
+      <button class="back-btn" onclick="exportReport()">匯出 XLSX</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h3 id="repTitle">報表結果</h3>
+    <div style="overflow-x:auto"><table class="dev" id="repTbl"></table></div>
+    <div id="repSum" style="margin-top:10px;font-size:12.5px;color:var(--muted)"></div>
+  </div>`;
+  $("#repSeg").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    $("#repSeg").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); REP.kind=b.dataset.v;
+    $("#repDateWrap").style.display=REP.kind==="monthly"?"none":"inline";
+    $("#repMonthWrap").style.display=REP.kind==="monthly"?"inline":"none";
+  });
+  await runReport();
+}
+function repQS(){
+  REP.date=$("#repDate").value; REP.month=$("#repMonth").value;
+  return REP.kind==="monthly" ? `kind=monthly&month=${REP.month}`
+                              : `kind=${REP.kind}&date=${REP.date}`;
+}
+async function runReport(){
+  const d=await API._get(`/api/v1/reports?${repQS()}`);
+  const kname={daily:"日報",weekly:"週報",monthly:"月報"}[d.kind];
+  $("#repTitle").textContent=`${kname}（${d.date}）${d.demo?"｜示範數據":""}`;
+  let body;
+  if(d.kind==="daily"){
+    body=d.rows.map(r=>`<tr><td><b>${r.reservoir}</b></td><td>${r.out_m3??"—"}</td>
+      <td>${r.level_start??"—"}</td><td>${r.level_end??"—"}</td>
+      <td>${r.level_change_mm==null?"—":(r.level_change_mm>0?"+":"")+r.level_change_mm}</td>
+      <td>${r.level_min??"—"}</td><td>${r.level_max??"—"}</td>
+      <td>${r.avg_flow??"—"}</td><td>${r.alerts}</td></tr>`).join("");
+    $("#repSum").textContent="";
+  }else{
+    body=d.rows.map(r=>`<tr><td>${r.date}</td><td>${r.r3??"—"}</td><td>${r.r6??"—"}</td><td><b>${r.total??"—"}</b></td></tr>`).join("");
+    if(d.sum) $("#repSum").innerHTML=
+      `月總計：水塘3號 <b>${d.sum.r3}</b> m³・水塘6號 <b>${d.sum.r6}</b> m³・合共 <b>${d.sum.total}</b> m³（日均 ${d.sum.avg} m³）`;
+    else $("#repSum").textContent="";
+  }
+  $("#repTbl").innerHTML="<tr>"+d.headers.map(h=>`<th>${h}</th>`).join("")+"</tr>"+body;
+}
+function exportReport(){
+  location.href=`/api/v1/reports/export?${repQS()}`;
+  toast("正在生成 XLSX…");
+}
+
+/* ═════════ 設定頁 ═════════ */
+async function renderSettings(){
+  const d=await API._get("/api/v1/settings");
+  const isAdmin=d.role==="admin";
+  const resRow=r=>`
+    <tr><td><b>${r.name_zh}</b> ${r.id}</td>
+      <td><input type="number" id="min_${r.id}" value="${r.min_level_mm??''}" ${isAdmin?'':'disabled'} style="width:90px;padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit"></td>
+      <td><input type="number" id="max_${r.id}" value="${r.max_level_mm??''}" ${isAdmin?'':'disabled'} style="width:90px;padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit"></td>
+      <td><input type="number" id="ref_${r.id}" value="${r.sensor_reference_mm??''}" placeholder="未校準" ${isAdmin?'':'disabled'} style="width:100px;padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit"></td>
+      <td>${isAdmin?`<button class="back-btn" style="font-size:11.5px;padding:4px 10px" onclick="saveRes('${r.id}')">儲存</button>`:''}</td></tr>`;
+  const th=d.thresholds;
+  const thInput=(k,lbl,unit)=>`
+    <span style="display:inline-flex;align-items:center;gap:6px">${lbl}
+      <input type="number" id="th_${k}" value="${th[k]}" ${isAdmin?'':'disabled'}
+        style="width:74px;padding:5px;border:1px solid var(--line);border-radius:8px;font-family:inherit">${unit}</span>`;
+  $("#main").innerHTML=`
+  <div class="page-head">
+    <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+    <h1>設定 Settings</h1>
+    <span class="sub">你的帳戶：${d.me}（${d.role==='admin'?'管理員':'唯讀'}）${isAdmin?'':'・唯讀帳戶不能修改設定'}</span>
+  </div>
+  <div class="panel" style="margin-bottom:14px">
+    <h3>水塘參數</h3>
+    <div class="p-note">操作水位範圍影響百分比計算；sensor_reference_mm（感應器安裝基準）供 distance→水位換算，現場校準後填寫。修改只影響之後的新讀數。</div>
+    <div style="overflow-x:auto"><table class="dev">
+      <tr><th>水塘</th><th>最低操作水位 mm</th><th>最高操作水位 mm</th><th>感應器基準 mm</th><th></th></tr>
+      ${d.reservoirs.map(resRow).join("")}
+    </table></div>
+  </div>
+  <div class="panel" style="margin-bottom:14px">
+    <h3>告警門檻</h3>
+    <div class="p-note">告警引擎每分鐘檢查一次（最後檢查：<b id="engineLast">${d.engine_last_check||'—'}</b>）；
+      條件觸發即開告警，回復正常自動標記「已解決」</div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;align-items:center">
+      ${thInput("low_level_pct","低水位","%")}
+      ${thInput("high_level_pct","高水位","%")}
+      ${thInput("low_batt_pct","低電量","%")}
+      ${thInput("weak_rssi_dbm","WiFi 訊號弱","dBm")}
+      ${thInput("offline_min","離線判定","分鐘")}
+      ${isAdmin?'<button class="back-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" onclick="saveThresh()">儲存門檻</button>':''}
+    </div>
+  </div>
+  ${isAdmin?emailSection(d.email):''}
+  <div class="panel" style="margin-bottom:14px">
+    <h3>電池電量計算</h3>
+    <div class="p-note">建議「由電壓計算」＋揀電池類型（用標準放電曲線，比線性準確）。容量 AH 用於顯示剩餘安時。
+      注意：充電期間電壓被拉高（14V+），電量會偏高顯示，屬正常現象。</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;align-items:center">
+      <select id="bat_mode" ${isAdmin?'':'disabled'} style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+        <option value="controller" ${d.battery.bat_mode!=='voltage'?'selected':''}>用控制器自報 SOC</option>
+        <option value="voltage" ${d.battery.bat_mode==='voltage'?'selected':''}>由電壓計算（建議）</option>
+      </select>
+      <select id="bat_chem" ${isAdmin?'':'disabled'} onchange="batChemUI()" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+        <option value="lead12" ${d.battery.bat_chem==='lead12'?'selected':''}>鉛酸 12V（曲線）</option>
+        <option value="lead24" ${d.battery.bat_chem==='lead24'?'selected':''}>鉛酸 24V（曲線）</option>
+        <option value="lifepo12" ${d.battery.bat_chem==='lifepo12'?'selected':''}>磷酸鐵鋰 12V（曲線）</option>
+        <option value="linear" ${d.battery.bat_chem==='linear'?'selected':''}>自訂（線性）</option>
+      </select>
+      <span>容量 <input type="number" step="1" id="bat_capacity_ah" value="${d.battery.bat_capacity_ah}" ${isAdmin?'':'disabled'}
+        style="width:80px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit"> AH</span>
+      <span id="batLinear" style="display:${d.battery.bat_chem==='linear'?'inline':'none'}">
+        滿電 <input type="number" step="0.1" id="bat_full_v" value="${d.battery.bat_full_v}" ${isAdmin?'':'disabled'}
+          style="width:70px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit"> V
+        放空 <input type="number" step="0.1" id="bat_empty_v" value="${d.battery.bat_empty_v}" ${isAdmin?'':'disabled'}
+          style="width:70px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit"> V
+      </span>
+      ${isAdmin?`<button class="back-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" onclick="saveBattery()">儲存電池設定</button>`:''}
+    </div>
+  </div>
+  ${isAdmin?`
+  <div class="panel" style="margin-bottom:14px">
+    <h3>使用者管理</h3>
+    <div class="p-note">每人一個帳戶；admin＝全部功能，viewer＝唯讀</div>
+    <div style="overflow-x:auto"><table class="dev" id="userTbl">
+      <tr><th>電郵</th><th>名稱</th><th>角色</th><th style="width:190px"></th></tr>
+      ${d.users.map(u=>`<tr><td>${u.email}</td><td>${u.name||''}</td><td>${u.role}</td>
+        <td style="display:flex;gap:6px">
+          <button class="back-btn" style="font-size:11.5px;padding:4px 8px" onclick="resetUserPw(${u.id},'${u.email}')">重設密碼</button>
+          ${u.email===d.me?'':`<button class="back-btn" style="font-size:11.5px;padding:4px 8px;color:var(--crit)" onclick="delUser(${u.id},'${u.email}')">刪除</button>`}
+        </td></tr>`).join("")}
+    </table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;align-items:center">
+      <input id="nuEmail" placeholder="電郵" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      <input id="nuName" placeholder="名稱" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit;width:110px">
+      <select id="nuRole" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+        <option value="viewer">viewer</option><option value="admin">admin</option></select>
+      <input id="nuPw" type="password" placeholder="密碼（至少8位）" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      <button class="back-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" onclick="addUser()">新增使用者</button>
+    </div>
+  </div>`:''}
+  <div class="panel" style="margin-bottom:14px">
+    <h3>修改我的密碼</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;align-items:center">
+      <input id="pwOld" type="password" placeholder="現有密碼" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      <input id="pwNew" type="password" placeholder="新密碼（至少8位）" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+      <button class="back-btn" onclick="changeMyPw()">更改密碼</button>
+    </div>
+  </div>
+  ${isAdmin?`
+  <div class="panel">
+    <h3>操作記錄 Audit Log <span class="tools"><button class="back-btn" onclick="loadAudit()">載入最近100條</button></span></h3>
+    <div style="overflow-x:auto"><table class="dev" id="auditTbl"><tr><td style="color:var(--muted)">按上方按鈕載入</td></tr></table></div>
+  </div>`:''}`;
+}
+async function postJSON(url,body,method="POST"){
+  const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},
+    body:body===undefined?undefined:JSON.stringify(body)});
+  if(r.status===401){location.href="/login";throw 0;}
+  const d=await r.json().catch(()=>({ok:r.ok}));
+  if(!r.ok||d.ok===false){ toast(d.msg||"操作失敗"); throw 0; }
+  return d;
+}
+async function saveRes(id){
+  const v=k=>{const x=$("#"+k+"_"+id).value;return x===""?null:+x;};
+  await postJSON("/api/v1/settings/reservoir",{id,min_level_mm:v("min"),max_level_mm:v("max"),sensor_reference_mm:v("ref")});
+  toast(id+" 參數已儲存");
+}
+async function saveThresh(){
+  const b={};
+  ["low_level_pct","high_level_pct","low_batt_pct","weak_rssi_dbm","offline_min"]
+    .forEach(k=>b[k]=$("#th_"+k).value);
+  await postJSON("/api/v1/settings/thresholds",b);
+  toast("告警門檻已儲存");
+}
+async function addUser(){
+  await postJSON("/api/v1/users",{email:$("#nuEmail").value,name:$("#nuName").value,
+    role:$("#nuRole").value,password:$("#nuPw").value});
+  toast("已新增使用者"); await renderSettings();
+}
+async function resetUserPw(id,email){
+  const pw=prompt(`重設 ${email} 的密碼（至少8位）：`); if(pw===null) return;
+  await postJSON(`/api/v1/users/${id}/password`,{password:pw});
+  toast("已重設密碼");
+}
+async function delUser(id,email){
+  if(!confirm(`確定刪除使用者 ${email}？`)) return;
+  await postJSON(`/api/v1/users/${id}`,undefined,"DELETE");
+  toast("已刪除"); await renderSettings();
+}
+async function changeMyPw(){
+  await postJSON("/api/v1/me/password",{old:$("#pwOld").value,new:$("#pwNew").value});
+  toast("密碼已更改"); $("#pwOld").value=""; $("#pwNew").value="";
+}
+async function loadAudit(){
+  const d=await API._get("/api/v1/audit");
+  $("#auditTbl").innerHTML="<tr><th>時間 (HKT)</th><th>使用者</th><th>操作</th><th>詳情</th></tr>"+
+    (d.log.length?d.log.map(l=>`<tr><td style="white-space:nowrap">${l.ts}</td><td>${l.user}</td><td>${l.action}</td><td style="word-break:break-all">${l.detail||''}</td></tr>`).join("")
+      :'<tr><td colspan="4" style="color:var(--muted)">暫無記錄</td></tr>');
+}
+
+function emailSection(em){
+  const inp=(id,val,ph,type="text",w=180)=>`<input id="${id}" type="${type}" value="${val??''}"
+    placeholder="${ph}" style="width:${w}px;padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">`;
+  return `
+  <div class="panel" style="margin-bottom:14px">
+    <h3>Email 告警通知</h3>
+    <div class="p-note">支援任何 SMTP 郵箱（QQ／Gmail／Outlook／公司郵箱）。新告警及恢復會自動發送。
+      ${em.em_last_sent?`最後成功發送：<b>${em.em_last_sent}</b>`:''}
+      ${em.em_last_error?`<span style="color:var(--crit)">｜最近錯誤：${em.em_last_error}</span>`:''}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;align-items:center;margin-bottom:10px">
+      快速套用：
+      <button class="back-btn" style="font-size:11.5px;padding:4px 10px" onclick="emailPreset('qq')">QQ 郵箱</button>
+      <button class="back-btn" style="font-size:11.5px;padding:4px 10px" onclick="emailPreset('gmail')">Gmail</button>
+      <button class="back-btn" style="font-size:11.5px;padding:4px 10px" onclick="emailPreset('o365')">Outlook / Office365</button>
+      <span style="color:var(--muted)">（Gmail 需用 App Password；QQ 需開 SMTP 授權碼）</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;font-size:12.5px">
+      <label>SMTP 主機<br>${inp("em_host",em.em_host,"smtp.qq.com","text",200)}</label>
+      <label>Port<br>${inp("em_port",em.em_port,"465","number",80)}
+        <select id="em_security" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+          <option value="ssl" ${em.em_security==='ssl'?'selected':''}>SSL（465）</option>
+          <option value="starttls" ${em.em_security==='starttls'?'selected':''}>STARTTLS（587）</option>
+          <option value="none" ${em.em_security==='none'?'selected':''}>不加密（25）</option>
+        </select></label>
+      <label>帳戶（寄件地址）<br>${inp("em_user",em.em_user,"alerts@example.com","text",210)}</label>
+      <label>密碼／授權碼<br>${inp("em_pass","",em.has_pass?"已儲存（留空＝不變）":"必填","password",210)}</label>
+      <label>寄件人名稱<br>${inp("em_from_name",em.em_from_name,"KFBG 水塘監測","text",180)}</label>
+      <label>收件人（逗號分隔多個）<br>${inp("em_recipients",em.em_recipients,"a@x.com, b@y.com","text",260)}</label>
+      <label>發送範圍<br>
+        <select id="em_min_sev" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-family:inherit">
+          <option value="warning" ${em.em_min_sev==='warning'?'selected':''}>警告及嚴重都發</option>
+          <option value="critical" ${em.em_min_sev==='critical'?'selected':''}>只發嚴重</option>
+        </select></label>
+      <label>選項<br>
+        <label style="font-weight:400"><input type="checkbox" id="em_enabled" ${em.em_enabled==='1'?'checked':''}> 啟用 Email 通知</label><br>
+        <label style="font-weight:400"><input type="checkbox" id="em_recovery" ${em.em_recovery==='1'?'checked':''}> 恢復時亦通知</label></label>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="back-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" onclick="saveEmail()">儲存 Email 設定</button>
+      <button class="back-btn" onclick="testEmail(this)">發送測試郵件</button>
+    </div>
+  </div>`;
+}
+const EMAIL_PRESETS={qq:["smtp.qq.com","465","ssl"],gmail:["smtp.gmail.com","465","ssl"],
+  o365:["smtp.office365.com","587","starttls"]};
+function emailPreset(p){
+  const [h,port,sec]=EMAIL_PRESETS[p];
+  $("#em_host").value=h; $("#em_port").value=port; $("#em_security").value=sec;
+  toast("已套用 "+h+"，記得填帳戶及密碼");
+}
+async function saveEmail(){
+  const b={em_host:$("#em_host").value,em_port:$("#em_port").value,
+    em_security:$("#em_security").value,em_user:$("#em_user").value,
+    em_from_name:$("#em_from_name").value,em_recipients:$("#em_recipients").value,
+    em_min_sev:$("#em_min_sev").value,
+    em_enabled:$("#em_enabled").checked?"1":"0",
+    em_recovery:$("#em_recovery").checked?"1":"0"};
+  if($("#em_pass").value) b.em_pass=$("#em_pass").value;
+  await postJSON("/api/v1/settings/email",b);
+  toast("Email 設定已儲存");
+}
+async function testEmail(btn){
+  btn.disabled=true; btn.textContent="發送中…";
+  try{
+    await postJSON("/api/v1/settings/email/test");
+    toast("測試郵件已發出，請檢查收件箱");
+  }catch(e){}
+  btn.disabled=false; btn.textContent="發送測試郵件";
+  renderSettings();
+}
+
+function batChemUI(){
+  $("#batLinear").style.display = $("#bat_chem").value==="linear" ? "inline" : "none";
+}
+async function saveBattery(){
+  await postJSON("/api/v1/settings/battery",{bat_mode:$("#bat_mode").value,
+    bat_chem:$("#bat_chem").value, bat_capacity_ah:$("#bat_capacity_ah").value,
+    bat_full_v:$("#bat_full_v").value, bat_empty_v:$("#bat_empty_v").value});
+  toast("電池設定已儲存（下一筆上報開始生效）");
+}
+
+/* ═════════ 佔位頁 ═════════ */
+const PLACEHOLDERS = {
+  network:{t:"水網 Water Network",c:"以客戶水流向圖呈現整個水網｜支援縮放平移｜節點側邊詳情卡｜未來 Outlet 由配置新增"},
+  outlets:{t:"出水位置 Reservoirs & Outlets",c:"第一階段：每塘只有「主要總出水」｜未來支援多 Outlet、分區用量比較及總出水差異偵測"},
+  alerts:{t:"告警 Alerts",c:"告警列表｜Active / Acknowledged / Resolved｜確認記錄使用者、時間及備註｜完整時間線｜Email 通知"},
+  history:{t:"歷史數據 Historical Data",c:"按水塘、設備、數據類型及日期搜尋｜表格＋圖表｜CSV / XLSX 匯出｜伺服器端分頁"},
+  devices:{t:"設備狀態 Device Health",c:"全部設備清單｜心跳、電池、太陽能、WiFi 訊號、封包成功率｜Firmware 版本｜維修備註"},
+  reports:{t:"報表 Reports",c:"每日摘要｜每週趨勢｜每月出水比較｜告警及離線報告｜Email 排程"},
+  settings:{t:"設定 Settings",c:"水塘參數及容量曲線｜感應器校準｜告警門檻｜使用者及角色｜Audit Log"}
+};
+function renderPlaceholder(id){
+  const p=PLACEHOLDERS[id]||{t:id,c:""};
+  $("#main").innerHTML=`
+    <div class="page-head">
+      <button class="back-btn" onclick="go('overview')">← 返回總覽</button>
+      <h1>${p.t}</h1>
+    </div>
+    <div class="placeholder">
+      <b>此頁面將於下一階段開發</b>
+      規格已定義功能範圍：<br>${p.c.split("｜").join("・")}
+    </div>`;
+}
+
+/* ═════════ 啟動 ═════════ */
+(function init(){
+  document.body.classList.toggle("lang-en", LANG==="en");
+  const lb=$("#langBtn"); if(lb) lb.textContent = LANG==="zh" ? "EN" : "繁";
+  go("overview");
+  startLoRaStream();
+  let _rz=null;
+  window.addEventListener("resize",()=>{
+    clearTimeout(_rz);
+    _rz=setTimeout(()=>{
+      const seg=$("#rangeSeg"); if(!seg) return;
+      const on=seg.querySelector(".on"); if(on) on.click();
+    },250);
+  });
+  /* 讀數頁每60秒更新，保留詳情頁所選趨勢範圍。 */
+  setInterval(()=>{
+    if(document.hidden) return;
+    if(currentPage==="overview") renderOverview().catch(()=>{});
+    else if(currentPage==='R3'||currentPage==='R6')renderReservoir(currentPage,$('#rangeSeg .on')?.dataset.r||'24h').catch(()=>{});
+  },60000);
+  setInterval(()=>{
+    if(!document.hidden&&(!LORA_EVENT_AT||performance.now()-LORA_EVENT_AT>10000||performance.now()-LORA_HTTP_AT>30000))refreshLoRa();
+  },5000);
+  setInterval(()=>{
+    if(!document.hidden)document.querySelectorAll('[data-sos-time]').forEach(el=>{el.textContent=sosRelative(el.dataset.sosTime);});
+  },1000);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){startLoRaStream();refreshLoRa();}
+    else if(LORA_STREAM){LORA_STREAM.close();LORA_STREAM=null;LORA_EVENT_AT=0;}
+  });
+  window.addEventListener('pagehide',()=>{if(LORA_STREAM)LORA_STREAM.close();});
+})();
+</script>
+</body>
+</html>

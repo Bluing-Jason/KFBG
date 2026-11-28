@@ -1,0 +1,539 @@
+{
+  "/api/v1/overview": {
+    "demo": false,
+    "server_time": "2026-11-12 17:55",
+    "summary": {
+      "reservoir_ok": 1,
+      "reservoir_total": 2,
+      "open_alerts": 0,
+      "gateway_online": true,
+      "last_data_min_ago": 0,
+      "availability_percent": null
+    },
+    "reservoirs": [
+      {
+        "id": "R3",
+        "name_zh": "水塘3號",
+        "name_en": "Reservoir 3",
+        "online": true,
+        "level_percent": 61.5,
+        "water_level_mm": 2460.0,
+        "min_level_mm": 0.0,
+        "max_level_mm": 4000.0,
+        "volume_m3": null,
+        "volume_reason": "容量曲線尚未校準",
+        "flow_rate_m3h": 3.2,
+        "direction": "outflow",
+        "today_out_m3": null,
+        "change_24h_mm": null,
+        "last_alert": "暫無告警",
+        "updated_min_ago": 0,
+        "transport": "lora_mesh"
+      },
+      {
+        "id": "R6",
+        "name_zh": "水塘6號",
+        "name_en": "Reservoir 6",
+        "online": false,
+        "level_percent": null,
+        "water_level_mm": null,
+        "min_level_mm": 0.0,
+        "max_level_mm": 4000.0,
+        "volume_m3": null,
+        "volume_reason": "容量曲線尚未校準",
+        "flow_rate_m3h": null,
+        "direction": "unknown",
+        "today_out_m3": null,
+        "change_24h_mm": null,
+        "last_alert": "暫無告警",
+        "updated_min_ago": null,
+        "transport": "legacy"
+      }
+    ],
+    "devices": [
+      {
+        "name": "Field Node 3",
+        "loc": "水塘3號（RS485：水位＋流量＋太陽能控制器）",
+        "status": "online",
+        "batt": null,
+        "charging": null,
+        "rssi": null,
+        "mains": false
+      },
+      {
+        "name": "Field Node 6",
+        "loc": "水塘6號（RS485：水位＋流量＋太陽能控制器）",
+        "status": "offline",
+        "batt": null,
+        "charging": null,
+        "rssi": null,
+        "mains": false
+      },
+      {
+        "name": "現場 WiFi 網絡",
+        "loc": "Upper Canteen AP",
+        "status": "online",
+        "batt": null,
+        "charging": null,
+        "rssi": null,
+        "mains": true
+      },
+      {
+        "name": "雲端伺服器",
+        "loc": "Dashboard 平台",
+        "status": "online",
+        "batt": null,
+        "charging": null,
+        "rssi": null,
+        "mains": true
+      },
+      {
+        "name": "水位感應器",
+        "loc": "R3 超聲波水位",
+        "status": "online",
+        "batt": null,
+        "charging": null,
+        "rssi": null,
+        "mains": false
+      },
+      {
+        "name": "流量計",
+        "loc": "R3 超聲波流量",
+        "status": "online",
+        "batt": null,
+        "charging": null,
+        "rssi": null,
+        "mains": false
+      }
+    ],
+    "alerts": [],
+    "mesh": {
+      "enabled": true,
+      "gateways": [
+        {
+          "gateway_id": "cycle-gw",
+          "reported_at": "2026-11-12T09:55:33.973694+00:00",
+          "status": {
+            "connection_state": "ready",
+            "mode": "base"
+          },
+          "pending_uploads": 0,
+          "blocked_uploads": 0,
+          "nodes": [
+            {
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "node_num": 100,
+              "last_heard_at": "2026-11-12T09:55:32.973694+00:00",
+              "snr_db": 6.5,
+              "hops_away": 2,
+              "heard_age_seconds": 1.027305
+            }
+          ],
+          "sensors": [
+            {
+              "sensor_id": "7c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "level",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.052553,
+              "sample_fresh": true
+            },
+            {
+              "sensor_id": "8c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "flow",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.052553,
+              "sample_fresh": true
+            }
+          ],
+          "heartbeat_age_seconds": 0,
+          "bridge_online": true,
+          "online": true
+        }
+      ],
+      "gateway_online": true
+    }
+  },
+  "/api/v1/devices": {
+    "devices": [
+      {
+        "last_value": null,
+        "device_id": "KFBG-R3-NODE01",
+        "name": "Field Node 3",
+        "loc": "水塘3號（RS485：水位＋流量＋太陽能控制器）",
+        "kind": "node",
+        "reservoir_id": "R3",
+        "mains": false,
+        "status": "online",
+        "heartbeat_min_ago": 0,
+        "batt": null,
+        "charging": null,
+        "solar": null,
+        "rssi": null,
+        "packet": null,
+        "fw": null,
+        "mesh": {
+          "transport": "lora_mesh",
+          "online": true,
+          "gateway_online": true,
+          "heartbeat_age_seconds": 0,
+          "sensors": [
+            {
+              "sensor_id": "7c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "level",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.055474,
+              "sample_fresh": true
+            },
+            {
+              "sensor_id": "8c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "flow",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.055474,
+              "sample_fresh": true
+            }
+          ],
+          "nodes": [
+            {
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "node_num": 100,
+              "last_heard_at": "2026-11-12T09:55:32.973694+00:00",
+              "snr_db": 6.5,
+              "hops_away": 2,
+              "heard_age_seconds": 1.030226
+            }
+          ]
+        }
+      },
+      {
+        "last_value": null,
+        "device_id": "KFBG-R6-NODE01",
+        "name": "Field Node 6",
+        "loc": "水塘6號（RS485：水位＋流量＋太陽能控制器）",
+        "kind": "node",
+        "reservoir_id": "R6",
+        "mains": false,
+        "status": "offline",
+        "heartbeat_min_ago": null,
+        "batt": null,
+        "charging": null,
+        "solar": null,
+        "rssi": null,
+        "packet": null,
+        "fw": null,
+        "mesh": null
+      },
+      {
+        "last_value": null,
+        "device_id": "KFBG-WIFI-AP",
+        "name": "現場 WiFi 網絡",
+        "loc": "Upper Canteen AP",
+        "kind": "network",
+        "reservoir_id": null,
+        "mains": true,
+        "status": "online",
+        "heartbeat_min_ago": null,
+        "batt": null,
+        "charging": null,
+        "solar": null,
+        "rssi": null,
+        "packet": null,
+        "fw": null,
+        "mesh": null
+      },
+      {
+        "last_value": null,
+        "device_id": "KFBG-SERVER",
+        "name": "雲端伺服器",
+        "loc": "Dashboard 平台",
+        "kind": "server",
+        "reservoir_id": null,
+        "mains": true,
+        "status": "online",
+        "heartbeat_min_ago": null,
+        "batt": null,
+        "charging": null,
+        "solar": null,
+        "rssi": null,
+        "packet": null,
+        "fw": null,
+        "mesh": null
+      },
+      {
+        "last_value": "水位 2460 mm",
+        "device_id": "KFBG-R3-LV01",
+        "name": "水位感應器",
+        "loc": "R3 超聲波水位",
+        "kind": "sensor",
+        "reservoir_id": "R3",
+        "mains": false,
+        "status": "online",
+        "heartbeat_min_ago": 0,
+        "batt": null,
+        "charging": null,
+        "solar": null,
+        "rssi": null,
+        "packet": null,
+        "fw": null,
+        "mesh": {
+          "transport": "lora_mesh",
+          "online": true,
+          "gateway_online": true,
+          "heartbeat_age_seconds": 0,
+          "sensors": [
+            {
+              "sensor_id": "7c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "level",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.055474,
+              "sample_fresh": true
+            }
+          ],
+          "nodes": [
+            {
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "node_num": 100,
+              "last_heard_at": "2026-11-12T09:55:32.973694+00:00",
+              "snr_db": 6.5,
+              "hops_away": 2,
+              "heard_age_seconds": 1.030226
+            }
+          ]
+        }
+      },
+      {
+        "last_value": "3.2 m³/h",
+        "device_id": "KFBG-R3-FM01",
+        "name": "流量計",
+        "loc": "R3 超聲波流量",
+        "kind": "sensor",
+        "reservoir_id": "R3",
+        "mains": false,
+        "status": "online",
+        "heartbeat_min_ago": 0,
+        "batt": null,
+        "charging": null,
+        "solar": null,
+        "rssi": null,
+        "packet": null,
+        "fw": null,
+        "mesh": {
+          "transport": "lora_mesh",
+          "online": true,
+          "gateway_online": true,
+          "heartbeat_age_seconds": 0,
+          "sensors": [
+            {
+              "sensor_id": "8c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "flow",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.055474,
+              "sample_fresh": true
+            }
+          ],
+          "nodes": [
+            {
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "node_num": 100,
+              "last_heard_at": "2026-11-12T09:55:32.973694+00:00",
+              "snr_db": 6.5,
+              "hops_away": 2,
+              "heard_age_seconds": 1.030226
+            }
+          ]
+        }
+      }
+    ],
+    "role": "viewer",
+    "bat_capacity_ah": "100",
+    "mesh": {
+      "enabled": true,
+      "gateways": [
+        {
+          "gateway_id": "cycle-gw",
+          "reported_at": "2026-11-12T09:55:33.973694+00:00",
+          "status": {
+            "connection_state": "ready",
+            "mode": "base"
+          },
+          "pending_uploads": 0,
+          "blocked_uploads": 0,
+          "nodes": [
+            {
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "node_num": 100,
+              "last_heard_at": "2026-11-12T09:55:32.973694+00:00",
+              "snr_db": 6.5,
+              "hops_away": 2,
+              "heard_age_seconds": 1.030226
+            }
+          ],
+          "sensors": [
+            {
+              "sensor_id": "7c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "level",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.055474,
+              "sample_fresh": true
+            },
+            {
+              "sensor_id": "8c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+              "device_id": "KFBG-R3-NODE01",
+              "reservoir_id": "R3",
+              "kind": "flow",
+              "state": "good",
+              "reason": null,
+              "node_num": 100,
+              "completed_at": "2026-11-12T09:55:32.948446+00:00",
+              "failure_at": null,
+              "sample_age_seconds": 1.055474,
+              "sample_fresh": true
+            }
+          ],
+          "heartbeat_age_seconds": 0,
+          "bridge_online": true,
+          "online": true
+        }
+      ],
+      "gateway_online": true
+    }
+  },
+  "/api/v1/reservoirs/R3": {
+    "id": "R3",
+    "name_zh": "水塘3號",
+    "name_en": "Reservoir 3",
+    "online": true,
+    "level_percent": 61.5,
+    "water_level_mm": 2460.0,
+    "min_level_mm": 0.0,
+    "max_level_mm": 4000.0,
+    "volume_m3": null,
+    "volume_reason": "容量曲線尚未校準",
+    "flow_rate_m3h": 3.2,
+    "direction": "outflow",
+    "today_out_m3": null,
+    "change_24h_mm": null,
+    "last_alert": "暫無告警",
+    "updated_min_ago": 0,
+    "transport": "lora_mesh",
+    "mesh": {
+      "transport": "lora_mesh",
+      "online": true,
+      "gateway_online": true,
+      "heartbeat_age_seconds": 0,
+      "sensors": [
+        {
+          "sensor_id": "7c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+          "device_id": "KFBG-R3-NODE01",
+          "reservoir_id": "R3",
+          "kind": "level",
+          "state": "good",
+          "reason": null,
+          "node_num": 100,
+          "completed_at": "2026-11-12T09:55:32.948446+00:00",
+          "failure_at": null,
+          "sample_age_seconds": 1.061475,
+          "sample_fresh": true
+        },
+        {
+          "sensor_id": "8c1e0a52-3f8b-4d6e-9a21-5b0c8d4f2e17",
+          "device_id": "KFBG-R3-NODE01",
+          "reservoir_id": "R3",
+          "kind": "flow",
+          "state": "good",
+          "reason": null,
+          "node_num": 100,
+          "completed_at": "2026-11-12T09:55:32.948446+00:00",
+          "failure_at": null,
+          "sample_age_seconds": 1.061475,
+          "sample_fresh": true
+        }
+      ],
+      "nodes": [
+        {
+          "device_id": "KFBG-R3-NODE01",
+          "reservoir_id": "R3",
+          "node_num": 100,
+          "last_heard_at": "2026-11-12T09:55:32.973694+00:00",
+          "snr_db": 6.5,
+          "hops_away": 2,
+          "heard_age_seconds": 1.036227
+        }
+      ]
+    },
+    "diag": {
+      "battery_percent": null,
+      "solar_voltage": null,
+      "charging": null,
+      "rssi_dbm": null,
+      "modbus_errors_24h": null,
+      "heartbeat_min_ago": 0,
+      "capacity_ah": "100"
+    },
+    "yesterday_out_m3": null,
+    "month_out_m3": null
+  },
+  "/api/v1/trend": {
+    "labels": [
+      "17:45"
+    ],
+    "level": {
+      "R3": [
+        61.5
+      ],
+      "R6": []
+    },
+    "flow": {
+      "R3": [
+        3.2
+      ],
+      "R6": []
+    }
+  }
+}

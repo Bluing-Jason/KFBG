@@ -1,0 +1,19 @@
+[Unit]
+Description=KFBG Reservoir Monitoring (standalone VPS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kfbg
+Group=kfbg
+WorkingDirectory=/var/www/kfbg
+ExecStart=/var/www/kfbg/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 18095 --workers 1
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

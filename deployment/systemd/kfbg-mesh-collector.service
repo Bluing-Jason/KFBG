@@ -1,0 +1,26 @@
+[Unit]
+Description=KFBG R3 LoRa sensor snapshot collector
+After=network-online.target kfbg.service kfbg-lora-monitor.service
+Wants=network-online.target kfbg.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/kfbg-mesh-collector
+ExecStart=/usr/bin/python3 /opt/kfbg-mesh-collector/run_collector.py --config /etc/kfbg-mesh-collector/config.json
+Restart=always
+RestartSec=10
+StateDirectory=kfbg-mesh-collector
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/kfbg-mesh-collector
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

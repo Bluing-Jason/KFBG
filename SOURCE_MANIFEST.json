@@ -1,0 +1,29 @@
+{
+  "version": "1.0.1",
+  "snapshot_date": "2026-11-28",
+  "source": "Current test deployment source; runtime code preserved unchanged",
+  "files": {
+    "requirements.txt": "f9bf9fd68aad4b07c92acfd3907f51968a9ce9aacc4f551c7293269dbc01910a",
+    "collector/mesh_bridge.py": "4045d8c7c8d1069032b9ae8a0ef847fd63435c7f9859513bfcadaeb286997e17",
+    "collector/run_collector.py": "3d7c0fb87ba1527f7ad0ed44e8913d1e3f4e4cde3113d9db508873f9b752b708",
+    "monitor/lora_monitor.py": "e52b8b13319026b91c51e3adac07de548653363a79228f50045a1b7f1e0bb0a2",
+    "monitor/lora_status.py": "f132b7c4e1f07d7d29a923685fb240636467d2e4820418cdb2a10d71dc3bfaea",
+    "platform/app.py": "e5cb1090736255a22abcb0686294bf62270883d8e02a18b576b37f5f56a08941",
+    "platform/availability.py": "843854be36db66561c1c76d9ef1ff6d9cd6e4957b3abc9bcbd8294c556764959",
+    "platform/db.py": "ea19b1d4b946258c8a341c54f2ae4a45e3913ea990861e8f4481576afa8dfa55",
+    "platform/lora_status.py": "f132b7c4e1f07d7d29a923685fb240636467d2e4820418cdb2a10d71dc3bfaea",
+    "platform/mesh_support.py": "5c1476efee7f1ae3a27a14dbb00931e8625fa473a8abc25230c79efdac3701a9",
+    "recorder/availability.py": "843854be36db66561c1c76d9ef1ff6d9cd6e4957b3abc9bcbd8294c556764959",
+    "recorder/recorder.py": "6942d566952ecebdbdd45f463d9adba9f8c86d0f69a9483195a96906f80d649f",
+    "deployment/systemd/kfbg-availability.service": "09e009dcdf57c81cc01062b37db43cb0bd9e3cfe95178f6c0f6d7cd710e908cc",
+    "deployment/systemd/kfbg-lora-monitor.service": "73f35dcec4cd69990971eb11fbf569bf7feecfa79d3523eadf56eed4089ff6e7",
+    "deployment/systemd/kfbg-mesh-collector.service": "045039ba08dacd1d495c8891f113e9e0182ea278dcca642fc8c60e899d08a527",
+    "deployment/systemd/kfbg.service": "ac3e490937a6a50147da68e403d19a52ceaf54d083da8f71729c5ba67ba3be8c",
+    "deployment/systemd/kfbg.service.d/20-graceful-stop.conf": "7608fd3dd39182951cea3556d79575278bc3d203fc126df81b9d7c465ba0fb53",
+    "platform/static/app.html": "dda27a6151c74a36c4b71c8f8b105718affa3d5b5fc5d6817674a5700e4fe913",
+    "platform/static/availability.css": "fd1097d834b1877722f9946c82a62e4ae307e0f41453511c5004a25b99f46b7d",
+    "platform/static/availability.js": "3438ed314475f98ab5f57a7f154e817111e16e2921950dab68ddbd0b65822b70",
+    "platform/static/display.html": "303e7e5f962b49cab7c3bf0ec1bccf15142d734305bd6e4671914d41c1836ef8",
+    "platform/static/login.html": "60f0946aa2c870b411d54cf00793ceb6bc84b79ceac4ae7a626cd4fe4bdb3acb"
+  }
+}

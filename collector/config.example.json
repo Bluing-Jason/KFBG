@@ -1,0 +1,12 @@
+{
+  "gateway_id": "KFBG-EXAMPLE-GW01",
+  "console_base_url": "http://127.0.0.1:47391",
+  "console_token_file": "/etc/kfbg-lora-api/local-api-token",
+  "cloud_base_url": "http://127.0.0.1:18095",
+  "gateway_token_file": "/etc/kfbg-mesh-collector/gateway-token",
+  "poll_seconds": 30,
+  "max_sample_age_seconds": 900,
+  "max_queue_rows": 100000,
+  "outbox_file": "/var/lib/kfbg-mesh-collector/outbox.sqlite",
+  "bindings": []
+}

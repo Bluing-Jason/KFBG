@@ -1,0 +1,26 @@
+[Unit]
+Description=KFBG read-only LoRa Base and sensor status monitor
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+Group=kfbg
+WorkingDirectory=/opt/kfbg-lora-monitor
+ExecStart=/usr/bin/python3 /opt/kfbg-lora-monitor/lora_monitor.py --snapshot /var/lib/kfbg-lora-monitor/status.json
+Restart=always
+RestartSec=10
+UMask=0027
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=kfbg-lora-monitor
+StateDirectoryMode=0750
+ReadWritePaths=/var/lib/kfbg-lora-monitor
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

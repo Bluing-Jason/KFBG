@@ -1,0 +1,17 @@
+[
+  {
+    "sensor_id": "sensor-level-example",
+    "kind": "level",
+    "reservoir_id": "R3",
+    "device_id": "KFBG-R3-LEVEL01",
+    "node_num": 123456789
+  },
+  {
+    "sensor_id": "sensor-flow-example",
+    "kind": "flow",
+    "reservoir_id": "R3",
+    "device_id": "KFBG-R3-FLOW01",
+    "node_num": 987654321,
+    "positive_total_unit": null
+  }
+]

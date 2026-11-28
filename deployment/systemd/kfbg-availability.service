@@ -1,0 +1,25 @@
+[Unit]
+Description=KFBG observed accessory connectivity recorder
+After=kfbg-lora-monitor.service
+
+[Service]
+Type=simple
+User=kfbg
+Group=kfbg
+WorkingDirectory=/opt/kfbg-availability
+ExecStart=/usr/bin/python3 /opt/kfbg-availability/recorder.py
+Restart=always
+RestartSec=5
+StateDirectory=kfbg-availability
+StateDirectoryMode=0750
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/lib/kfbg-lora-monitor
+ReadWritePaths=/var/lib/kfbg-availability
+
+[Install]
+WantedBy=multi-user.target

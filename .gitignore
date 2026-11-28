@@ -1,0 +1,42 @@
+# Instance configuration and credentials
+.env
+.env.*
+!.env.example
+config.yaml
+config.json
+email_config.json
+*-token
+*-token.*
+*token.txt
+*token.before
+*admin_access*
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+known_hosts
+# Measurements, queues, sessions, logs and backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.bak
+*.backup
+backups/
+*.tar.gz
+*.zip
+# Local runtime and generated QA
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+qa/
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db

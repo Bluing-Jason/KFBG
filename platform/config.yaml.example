@@ -1,0 +1,8 @@
+# Copy to config.yaml and replace every placeholder before starting.
+# This file contains examples only. Never commit config.yaml.
+port: 8095
+secret_key: "REPLACE_WITH_RANDOM_SESSION_SIGNING_KEY"
+admin_email: "admin@example.invalid"
+admin_password: "REPLACE_WITH_A_UNIQUE_PASSWORD"
+gateway_token: "REPLACE_WITH_RANDOM_GATEWAY_TOKEN"
+session_idle_minutes: 30
