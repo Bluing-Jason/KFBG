@@ -21,11 +21,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def open_api(endpoint, token_file, timeout=4):
+    base = os.environ.get("KFBG_LORA_API_URL", "http://127.0.0.1:47391").rstrip("/")
+    if base not in ("http://127.0.0.1:47391", "http://localhost:47391",
+                    "http://127.0.0.1:47392", "http://localhost:47392"):
+        raise ValueError("API URL must be an approved loopback listener")
+    if endpoint not in ("status", "buttons", "sensors", "nodes", "events"):
+        raise ValueError("read-only endpoint required")
     token = Path(token_file).read_text(encoding="utf-8").strip()
     if not re.fullmatch(r"[0-9a-f]{64}", token):
         raise ValueError("invalid token file")
-    request = urllib.request.Request("http://127.0.0.1:47391/v1/" + endpoint,
-                                     headers={"Authorization": "Bearer " + token})
+    request = urllib.request.Request(base + "/v1/" + endpoint,
+                                     headers={"Authorization": "Bearer " + token,
+                                              "Host": "127.0.0.1:47391"})
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     return opener.open(request, timeout=timeout)
 

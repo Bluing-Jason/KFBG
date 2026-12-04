@@ -1,12 +1,12 @@
 {
-  "version": "1.0.1",
-  "snapshot_date": "2026-11-28",
-  "source": "Current test deployment source; runtime code preserved unchanged",
+  "version": "1.0.2",
+  "snapshot_date": "2026-12-04",
+  "source": "v1.0.1 baseline plus isolated production API transport and configuration migration",
   "files": {
     "requirements.txt": "f9bf9fd68aad4b07c92acfd3907f51968a9ce9aacc4f551c7293269dbc01910a",
-    "collector/mesh_bridge.py": "4045d8c7c8d1069032b9ae8a0ef847fd63435c7f9859513bfcadaeb286997e17",
+    "collector/mesh_bridge.py": "31bdd7990be778a1eed6e2c241e091739a5ba29e5526ee6d35b6a524dfaed0a3",
     "collector/run_collector.py": "3d7c0fb87ba1527f7ad0ed44e8913d1e3f4e4cde3113d9db508873f9b752b708",
-    "monitor/lora_monitor.py": "e52b8b13319026b91c51e3adac07de548653363a79228f50045a1b7f1e0bb0a2",
+    "monitor/lora_monitor.py": "bb92579b46c788771ce7ad515c495baabf1392f33a4791ff22fcdc159a88c3f3",
     "monitor/lora_status.py": "f132b7c4e1f07d7d29a923685fb240636467d2e4820418cdb2a10d71dc3bfaea",
     "platform/app.py": "e5cb1090736255a22abcb0686294bf62270883d8e02a18b576b37f5f56a08941",
     "platform/availability.py": "843854be36db66561c1c76d9ef1ff6d9cd6e4957b3abc9bcbd8294c556764959",
@@ -24,6 +24,7 @@
     "platform/static/availability.css": "fd1097d834b1877722f9946c82a62e4ae307e0f41453511c5004a25b99f46b7d",
     "platform/static/availability.js": "3438ed314475f98ab5f57a7f154e817111e16e2921950dab68ddbd0b65822b70",
     "platform/static/display.html": "303e7e5f962b49cab7c3bf0ec1bccf15142d734305bd6e4671914d41c1836ef8",
-    "platform/static/login.html": "60f0946aa2c870b411d54cf00793ceb6bc84b79ceac4ae7a626cd4fe4bdb3acb"
+    "platform/static/login.html": "60f0946aa2c870b411d54cf00793ceb6bc84b79ceac4ae7a626cd4fe4bdb3acb",
+    "deployment/production_migration.py": "2debce467502cee6c194ef65338f88874eaedf73dcd26af079c394960615fe83"
   }
 }

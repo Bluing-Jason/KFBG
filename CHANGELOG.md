@@ -1,5 +1,27 @@
 # 更新記錄 / Changelog
 
+## v1.0.2 — 2026-12-04
+
+### 香港繁體中文
+
+- 支援正式 KFBG 經獨立 loopback `47392` 通道讀取現有 Base；保留供應商要求的 `Host: 127.0.0.1:47391`。
+- Monitor 及 collector 只允許固定的只讀端點；沒有新增硬件控制、採樣或參數寫入。
+- 加入設備及水塘設定的交易式合併工具，保留正式帳戶、原有歷史讀數及其他設定，不匯入測試歷史。
+- 正式切換包含 LoRa／SOS、感應器採集、配件狀態及離線／恢復報表；舊的 KFBG poller 在切換後停用，避免兩個來源同時上報。
+- 採集設定同時支援正式 Web 的本機 `8095` 和測試版 `18095`，其他未批准的 HTTP 來源仍會拒絕。
+- 新增傳輸驗證、只讀限制、設定合併及歷史資料保留測試。66 項後端測試及既有 SOS／連線報表瀏覽器測試通過。
+- 不更改現場 Base、Console、USB、設備參數或 IoT 服務；測試版 KFBG 維持運行。
+
+### English
+
+- Supports a separate production KFBG loopback listener on port 47392 while preserving the supplier-required Host header for port 47391.
+- Restricts monitor and collector access to fixed read-only endpoints; no hardware control, sampling or parameter writes are added.
+- Adds transactional reservoir/device configuration merging with account/history retention and no import of test measurements.
+- Production integration includes LoRa/SOS, measurement collection, accessory status and outage/recovery reports. The legacy KFBG poller is retired on cutover to avoid competing writers.
+- Accepts the formal web app's loopback port 8095 as well as test port 18095, while still rejecting unapproved HTTP destinations.
+- Adds transport, read-only scope, configuration migration and retention coverage. 66 backend tests and existing browser regression suites passed.
+- Leaves field Base, Console, USB, equipment parameters and IoT services unchanged; the existing test KFBG remains running.
+
 ## v1.0.1 — 2026-11-28
 
 ### 香港繁體中文

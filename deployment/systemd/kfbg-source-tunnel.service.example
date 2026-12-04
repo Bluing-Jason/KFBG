@@ -1,0 +1,21 @@
+# Replace SOURCE_HOST only after pinning its verified SSH host key.
+# The forwarding identity must have no shell/session and only the fixed PermitOpen.
+[Unit]
+Description=KFBG independent production API tunnel
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -NT -i /etc/kfbg-source-tunnel/id_ed25519 -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/kfbg-source-tunnel/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:47392:127.0.0.1:47391 kfbg-api-forward@SOURCE_HOST
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

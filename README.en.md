@@ -1,6 +1,6 @@
 # KFBG Reservoir Monitoring
 
-Version **v1.0.1** · [香港繁體中文](README.md)
+Version **v1.0.2** · [香港繁體中文](README.md)
 
 Source snapshot of the test platform, LoRa API monitor, measurement collector and accessory connectivity recorder. Publishing this repository does not deploy changes to an existing installation.
 
@@ -56,4 +56,4 @@ Browser tests use mocked endpoints and never connect to Base. Set `BROWSER_EXECU
 
 ## Release scope
 
-`v1.0.1` includes the implemented LoRa, SOS and connectivity reporting features. Token synchronization is a per-installation operation; token values are never part of a release. See [CHANGELOG.md](CHANGELOG.md). `SOURCE_MANIFEST.json` records source snapshot SHA-256 hashes. `VERSION` and the Git tag identify the release.
+`v1.0.2` builds on `v1.0.1` with an independent production API listener and safe device configuration merging. Token synchronization is a per-installation operation; token values are never part of a release. See [CHANGELOG.md](CHANGELOG.md). `SOURCE_MANIFEST.json` records release source SHA-256 hashes. `VERSION` and the Git tag identify the release.

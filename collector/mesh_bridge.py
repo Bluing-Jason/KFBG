@@ -39,15 +39,17 @@ def load_config(path):
     cfg = json.loads(path.read_text(encoding="utf-8-sig"))
     cfg["_dir"] = str(path.parent)
     if cfg.get("console_base_url", "http://127.0.0.1:47391") not in (
-        "http://127.0.0.1:47391", "http://localhost:47391"
+        "http://127.0.0.1:47391", "http://localhost:47391",
+        "http://127.0.0.1:47392", "http://localhost:47392"
     ):
         raise ValueError("console_base_url must be the documented loopback API")
     cfg.setdefault("console_base_url", "http://127.0.0.1:47391")
     cloud = urlparse(cfg.get("cloud_base_url", ""))
     loopback_cloud = cfg.get("cloud_base_url", "").rstrip("/") in (
-        "http://127.0.0.1:18095", "http://localhost:18095")
+        "http://127.0.0.1:18095", "http://localhost:18095",
+        "http://127.0.0.1:8095", "http://localhost:8095")
     if (cloud.scheme != "https" and not loopback_cloud) or not cloud.netloc or cloud.username or cloud.password or cloud.query or cloud.fragment or cloud.path not in ("", "/"):
-        raise ValueError("cloud_base_url must be HTTPS or the local VPS platform at port 18095")
+        raise ValueError("cloud_base_url must be HTTPS or an approved local VPS platform listener")
     if not cfg.get("gateway_id") or len(cfg["gateway_id"]) > 80:
         raise ValueError("gateway_id required (maximum 80 characters)")
     if not isinstance(cfg.get("bindings"), list):
@@ -90,6 +92,14 @@ class HTTP:
 
     def call(self, url, token, body=None, console=False):
         headers = {"Authorization" if console else "X-Gateway-Token": "Bearer " + token if console else token}
+        if console:
+            allowed = {base + "/v1/" + endpoint
+                       for base in ("http://127.0.0.1:47391", "http://localhost:47391",
+                                    "http://127.0.0.1:47392", "http://localhost:47392")
+                       for endpoint in ("status", "sensors", "nodes")}
+            if body is not None or url not in allowed:
+                raise ValueError("read-only console endpoint required")
+            headers["Host"] = "127.0.0.1:47391"
         data = None
         if body is not None:
             headers["Content-Type"] = "application/json"

@@ -1,5 +1,15 @@
 # 部署及 API 接駁 / Deployment and API integration
 
+## v1.0.2 正式對接 / Production integration
+
+正式 KFBG 可使用獨立 SSH local forward：正式主機 `127.0.0.1:47392` → 現有 KFBG 來源主機 `127.0.0.1:47391` → 原有 Base 隧道。這個路徑不更改現場 Base，亦不使用其他平台的 API listener。Monitor 的 `KFBG_LORA_API_URL` 和 collector 的 `console_base_url` 設為 `http://127.0.0.1:47392`；程式固定保留供應商要求的 Host header。
+
+來源端專用 SSH 身份應只准許指定 loopback 的 local forwarding，禁止 shell/session、remote forwarding、PTY、agent 及 X11，並限制來源 IP。SSH 主機公鑰須預先核對及固定；私鑰和 API Token 留在 root-only 檔案，不提交 Git。
+
+`production_migration.py` 只合併 `reservoirs` 和 `devices`，不刪除其他設備，不匯入帳戶、密碼或讀數。正式切換前備份現行資料庫，使用副本驗證，並在停止舊 KFBG poller 後才啟用新採集路徑。維持其他平台及原有測試 KFBG 的服務／通道。
+
+Production KFBG can use a dedicated SSH local forward on `127.0.0.1:47392` to the existing KFBG source's loopback port 47391 and its original Base tunnel. No field Base change or other platform listener is needed. Set the monitor environment and collector console URL to the new loopback listener; requests preserve the supplier's fixed Host header. Restrict the SSH identity to the fixed local-forward destination with no sessions, remote forwarding, PTY, agent or X11; pin the source host key and keep credentials private. The migration helper merges only device/reservoir configuration, preserving accounts and historical measurements. Back up and validate a clone before cutover, retire the legacy KFBG poller to avoid duplicate writers, and leave unrelated platforms and the original test KFBG running.
+
 ## 香港繁體中文
 
 這些是程式碼及服務範例，並非自動部署或資料遷移工具。更新既有系統前，先備份程式及 SQLite 資料庫；保留實際 `config.yaml`、帳戶、歷史讀數、校準及 token 檔案。
