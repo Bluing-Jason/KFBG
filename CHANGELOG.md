@@ -1,5 +1,23 @@
 # 更新記錄 / Changelog
 
+## v1.0.3 — 2026-12-04
+
+### 香港繁體中文
+
+- 按使用者追加要求，把 KFBG 改為 Base 直接連正式主機的獨立 reverse SSH tunnel，使用正式 loopback `47392`，不再依賴測試 VPS。
+- 直連驗證通過後，停用 Base 的舊 KFBG 測試連線、封鎖測試版四個 KFBG 服務、關閉其 `8095`／`18095`／`47391` 入口，並撤銷兩個已不用的 KFBG forwarding 身份金鑰。
+- 正式版的中轉 SSH 服務停用及封鎖；既有 Base 控制台、USB、IoT 獨立隧道及正式 KFBG／IoT 應用程序保持運行。
+- 歷史讀數、帳戶、正式設定及測試版冷備份保留。應用 Python 和前端檔案與 v1.0.2 完全相同，這次只更新接駁架構、服務範例及版本記錄。
+- 新增 Base 端服務範例及明確的測試版退役規則。v1.0.2 的中轉方式只作歷史參考，不應重新啟用。
+
+### English
+
+- Replaces the intermediate test-host path with an independent direct Base-to-production reverse SSH tunnel on production loopback port 47392, as additionally requested by the user.
+- After proving direct connectivity, disables the Base's old KFBG test tunnel, masks the four test KFBG services, closes test ports 8095 / 18095 / 47391, and revokes the two obsolete KFBG forwarding identities.
+- Retires the production intermediate tunnel while keeping the existing field Console/USB, independent IoT tunnel and production KFBG/IoT application processes running.
+- Preserves accounts, production configuration, historical readings and cold test backups. Application Python and frontend files are byte-identical to v1.0.2; this release changes integration architecture, templates and version records only.
+- Adds the Base-side service example and explicit retirement rules. The v1.0.2 proxy route remains historical documentation and must not be reactivated.
+
 ## v1.0.2 — 2026-12-04
 
 ### 香港繁體中文

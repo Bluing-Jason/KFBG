@@ -1,0 +1,20 @@
+# Field Base connection only. Do not start another Console or touch its USB link.
+# Pin the production SSH host key before using this example.
+[Unit]
+Description=KFBG direct Base API reverse tunnel to production
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/ssh -NT -i /etc/kfbg-lora-tunnel/id_ed25519 -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/kfbg-base-production/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -R 127.0.0.1:47392:127.0.0.1:47391 kfbg-base-tunnel@PRODUCTION_HOST
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

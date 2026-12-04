@@ -1,6 +1,6 @@
 # KFBG 水塘監測平臺
 
-版本 **v1.0.2** · [English](README.en.md)
+版本 **v1.0.3** · [English](README.en.md)
 
 本儲存庫保存水塘監測平臺、LoRa API 監察、讀數採集及配件連線記錄服務的程式碼。這是測試版程式的版本快照；上傳儲存庫不會部署或更改任何現有系統。
 
@@ -64,4 +64,4 @@ npm run test:ui
 
 ## 版本範圍
 
-`v1.0.2` 以 `v1.0.1` 為基準，加入獨立的正式版 API 通道及設備設定合併支援。Token 同步屬個別執行環境的操作，不會將 Token 值納入版本。功能及限制見 [更新記錄](CHANGELOG.md)。`SOURCE_MANIFEST.json` 記錄版本程式的 SHA-256；`VERSION` 與 Git 標籤識別發佈版本。
+`v1.0.3` 保留 `v1.0.1` 的功能基準及 `v1.0.2` 的正式版支援，改用 Base 直接連正式主機，並退役測試版接收服務。Token 同步屬個別執行環境的操作，不會將 Token 值納入版本。功能及限制見 [更新記錄](CHANGELOG.md)。`SOURCE_MANIFEST.json` 記錄版本程式的 SHA-256；`VERSION` 與 Git 標籤識別發佈版本。

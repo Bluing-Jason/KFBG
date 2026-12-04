@@ -1,6 +1,16 @@
 # 部署及 API 接駁 / Deployment and API integration
 
-## v1.0.2 正式對接 / Production integration
+## v1.0.3 現行接駁 / Current direct connection
+
+正式 KFBG 使用 Base 主動連往正式主機的獨立 reverse SSH tunnel：正式 `127.0.0.1:47392` → Base 的既有 `127.0.0.1:47391`。Base 端服務範例為 `systemd/kfbg-base-production-tunnel.service.example`；正式端專用身份只允許 remote forwarding 至固定的 `127.0.0.1:47392`，禁止 shell/session、本地 forwarding、PTY、agent 及 X11。
+
+驗證直連正常後，Base 舊的 KFBG 測試隧道保持停用；舊主機的 KFBG Web、Monitor、Collector、Recorder 保持 masked，8095／18095／47391 不再接收。舊 forwarding key 已撤銷，原資料及設定只保留作冷備份。不要重啟測試版或 v1.0.2 中轉服務。Base Console／USB 及 IoT 的獨立隧道不受這次切換影響。
+
+Production KFBG now uses an independent reverse SSH tunnel initiated by Base: production loopback 47392 forwards directly to the existing Base API on loopback 47391. The production identity permits only that fixed remote listener, with no sessions, local forwarding, PTY, agent or X11. After direct validation, retire the Base's old KFBG test tunnel, mask all four test KFBG services, close their HTTP/API listeners and revoke obsolete forwarding keys. Keep cold backups, and do not reactivate the intermediate v1.0.2 proxy. Preserve the existing Console/USB and independent IoT tunnel.
+
+## v1.0.2 歷史中轉方案（已退役） / Retired intermediary
+
+以下只作歷史紀錄；v1.0.3 不再使用這個方案，不應重新啟用。
 
 正式 KFBG 可使用獨立 SSH local forward：正式主機 `127.0.0.1:47392` → 現有 KFBG 來源主機 `127.0.0.1:47391` → 原有 Base 隧道。這個路徑不更改現場 Base，亦不使用其他平台的 API listener。Monitor 的 `KFBG_LORA_API_URL` 和 collector 的 `console_base_url` 設為 `http://127.0.0.1:47392`；程式固定保留供應商要求的 Host header。
 

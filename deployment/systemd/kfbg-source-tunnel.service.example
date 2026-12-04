@@ -1,3 +1,4 @@
+# Historical v1.0.2 intermediary, retired in v1.0.3. Do not enable without a new explicit request.
 # Replace SOURCE_HOST only after pinning its verified SSH host key.
 # The forwarding identity must have no shell/session and only the fixed PermitOpen.
 [Unit]

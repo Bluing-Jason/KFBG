@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "snapshot_date": "2026-12-04",
-  "source": "v1.0.1 baseline plus isolated production API transport and configuration migration",
+  "source": "v1.0.2 application code retained; direct Base-to-production tunnel and test KFBG retirement",
   "files": {
     "requirements.txt": "f9bf9fd68aad4b07c92acfd3907f51968a9ce9aacc4f551c7293269dbc01910a",
     "collector/mesh_bridge.py": "31bdd7990be778a1eed6e2c241e091739a5ba29e5526ee6d35b6a524dfaed0a3",
@@ -25,6 +25,7 @@
     "platform/static/availability.js": "3438ed314475f98ab5f57a7f154e817111e16e2921950dab68ddbd0b65822b70",
     "platform/static/display.html": "303e7e5f962b49cab7c3bf0ec1bccf15142d734305bd6e4671914d41c1836ef8",
     "platform/static/login.html": "60f0946aa2c870b411d54cf00793ceb6bc84b79ceac4ae7a626cd4fe4bdb3acb",
-    "deployment/production_migration.py": "2debce467502cee6c194ef65338f88874eaedf73dcd26af079c394960615fe83"
+    "deployment/production_migration.py": "2debce467502cee6c194ef65338f88874eaedf73dcd26af079c394960615fe83",
+    "deployment/systemd/kfbg-base-production-tunnel.service.example": "a07b76f753781821daec1ef6f380c27d4c58e3756188b3d0ee00d733c251cf90"
   }
 }
