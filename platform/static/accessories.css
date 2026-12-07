@@ -1,0 +1,29 @@
+.accessory-panel{margin-bottom:16px;min-width:0}
+.battery-table{min-width:700px}
+.battery-reading{display:grid;gap:3px;line-height:1.5}
+.battery-reading strong{font-size:17px;color:var(--primary)}
+.battery-reading small,.battery-muted{color:var(--muted)}
+.battery-reading.battery-muted strong{color:var(--muted)}
+.battery-value{font-variant-numeric:tabular-nums;white-space:nowrap}
+.battery-link{border:0;background:transparent;color:var(--primary);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.sos-notice{position:fixed;bottom:18px;left:calc(var(--sidebar-w) + 20px);right:20px;z-index:45;border:1px solid var(--crit);border-radius:10px;background:var(--crit);color:white;padding:11px 16px;font-size:14px;font-weight:700;box-shadow:0 4px 15px #0002}
+.sos-notice[hidden],.sos-nav-count[hidden]{display:none}
+.sos-nav-count{background:var(--crit);color:white;padding:2px 7px;border-radius:20px;font-size:12px}
+.sos-choices{display:grid;gap:10px;margin:14px 0}
+.sos-choices label{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+.sos-choices input{width:17px;height:17px}
+#sosConfigMessage{padding-left:10px;font-size:12px}
+.battery-dialog{margin:auto;width:min(430px,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;padding:22px;color:var(--text);background:var(--card)}
+.battery-dialog::backdrop{background:#0006}
+body:has(.sos-notice:not([hidden])) .main{padding-bottom:90px}
+@media(max-width:1000px){.sos-notice{left:12px;right:12px;bottom:12px;font-size:13px}.battery-table{min-width:650px}}
+@media(max-width:760px){
+  #accessoryBatteryPanel .battery-table{min-width:0;width:100%;display:block}
+  #accessoryBatteryPanel .battery-table thead{display:none}
+  #accessoryBatteryPanel .battery-table tbody{display:block}
+  #accessoryBatteryPanel .battery-table tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}
+  #accessoryBatteryPanel .battery-table td{border:0;padding:5px 2px;min-width:0;overflow-wrap:anywhere}
+  #accessoryBatteryPanel .battery-table td:nth-child(1),#accessoryBatteryPanel .battery-table td:nth-child(4),#accessoryBatteryPanel .battery-table td:nth-child(5){grid-column:1/-1}
+  #accessoryBatteryPanel .battery-table td:nth-child(3){text-align:right}
+  #accessoryBatteryPanel .battery-table td:nth-child(5){color:var(--muted);font-size:11px}
+}

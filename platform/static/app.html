@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KFBG Water Monitoring｜嘉道理農場水塘監測</title>
 <link rel="stylesheet" href="/static/availability.css?v=20261117">
+<link rel="stylesheet" href="/static/accessories.css?v=1.0.4">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -269,7 +270,7 @@ body.lang-en .nav-item .en{display:none}
         <path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>
       </svg>
     </div>
-    <div class="brand-name">KFBG Water Monitoring<small>嘉道理農場水塘監測</small></div>
+    <div class="brand-name">KFBG Water Monitoring<small>嘉道理農場水塘監測 · v1.0.4</small></div>
   </div>
   <span class="demo-tag" id="demoTag">示範數據 Demo Data</span>
   <div class="top-status">
@@ -283,8 +284,11 @@ body.lang-en .nav-item .en{display:none}
 <nav class="sidebar" id="sidebar"></nav>
 <main class="main" id="main"><div style="padding:40px;color:var(--muted)">載入中…</div></main>
 <div class="toast" id="toast"></div>
+<button id="sosAlert" class="sos-notice" hidden onclick="go('sos')" aria-live="assertive"></button>
+<dialog id="accessoryBatteryDialog" class="battery-dialog"></dialog>
 
-<script src="/static/availability.js?v=20261117"></script>
+<script src="/static/availability.js?v=1.0.4"></script>
+<script src="/static/accessories.js?v=1.0.4"></script>
 <script>
 /* ═════════ API Adapter（取代 Mock，數據來自後端）═════════ */
 const API = {
@@ -490,6 +494,7 @@ const NAV = [
   {id:"R6", zh:"水塘6號", en:"Reservoir 6", ic:"drop"},
   {id:"outlets", zh:"出水位置", en:"Outlets", ic:"outlet"},
   {id:"alerts", zh:"告警", en:"Alerts", ic:"bell"},
+  {id:"sos", zh:"SOS 緊急求助", en:"SOS", ic:"bell"},
   {id:"history", zh:"歷史數據", en:"Historical Data", ic:"hist"},
   {id:"devices", zh:"設備狀態", en:"Device Health", ic:"dev"},
   {id:"availability", zh:"配件連線報表", en:"Connectivity", ic:"hist"},
@@ -499,8 +504,9 @@ const NAV = [
 function renderNav(active){
   $("#sidebar").innerHTML = NAV.map(n=>`
     <button class="nav-item ${n.id===active?'active':''}" onclick="go('${n.id}')">
-      ${icon(n.ic)}<span class="zh">${n.zh}</span><span class="en">${n.en}</span>
+      ${icon(n.ic)}<span class="zh">${n.zh}</span><span class="en">${n.en}</span>${n.id==='sos'?'<small id="sosNavCount" class="sos-nav-count" hidden></small>':''}
     </button>`).join("");
+  paintSOSNotice(LORA_VIEW);
 }
 
 /* ═════════ 路由 ═════════ */
@@ -516,6 +522,7 @@ async function go(page){
     else if(page==="history") await renderHistory();
     else if(page==="network") await renderNetwork();
     else if(page==="devices") await renderDevices();
+    else if(page==="sos") await renderSOS();
     else if(page==="availability") await renderAvailability();
     else if(page==="outlets") await renderOutlets();
     else if(page==="reports") await renderReports();
@@ -550,7 +557,6 @@ async function renderOverview(){
     <div class="sum-card"><div class="lbl">數據完整率（30日）</div>
       <div class="val">${s.availability_percent==null?'—':s.availability_percent}<small>${s.availability_percent==null?'':'%'}</small></div></div>
   </div>
-  ${sosPanelShell()}
   <div class="res-grid">${d.reservoirs.map(resCard).join("")}</div>
   <div class="mid-grid">
     <div class="panel">
@@ -1389,7 +1395,7 @@ function sosPanel(data){
   const heading=`<div class="lora-head"><h3>${word('SOS 緊急求助','SOS emergency button')}</h3>
     <button class="back-btn" onclick="refreshLoRa()">${word('重新整理','Refresh')}</button></div>`;
   if(!data)return heading+`<div class="p-note">${word('正在取得實體按鍵狀態…','Loading physical button status…')}</div>`;
-  const buttons=data.buttons||[];
+  const buttons=sosButtons(data);
   const connected=!!(!data.client_error&&data.monitor?.online&&data.base?.connected&&data.buttons_query?.ok);
   let warning='';
   if(data.client_error)warning=word('未能取得最新狀態，請檢查網絡後重新整理。','Cannot refresh status. Check your connection and try again.');
@@ -1422,7 +1428,7 @@ function sosPanel(data){
               `<tr><td colspan="2" class="no-data">${word('暫無按下紀錄','No presses recorded')}</td></tr>`}
           </tbody></table></div>
         </div></div></article>`;
-    }).join('')||`<div class="placeholder">${word(data.buttons_query?.ok?'控制台尚未配置 SOS 按鍵。':'尚未取得 SOS 按鍵資料。',data.buttons_query?.ok?'No SOS buttons configured in the Console.':'SOS button data has not been received.')}</div>`)+
+    }).join('')||`<div class="placeholder">${word(data.buttons_query?.ok?'尚未選擇 SOS 輸入，可在下方設定。':'尚未取得 SOS 按鍵資料。',data.buttons_query?.ok?'No SOS inputs selected. Configure them below.':'SOS button data has not been received.')}</div>`)+
     `<div class="sos-caption">${word('按下觸發 SOS，放開恢復待命 · 顯示最近 20 筆紀錄 · 香港時間',
       'Press activates SOS; release restores standby · 20 recent reports · Hong Kong time')}</div>`;
 }
@@ -1483,7 +1489,7 @@ function acceptLoRa(data){
   const incoming=Date.parse(data.monitor?.checked_at), previous=Date.parse(LORA_VIEW?.monitor?.checked_at);
   if(Number.isFinite(incoming)&&Number.isFinite(previous)&&incoming<previous)return;
   const now=performance.now(), server=Date.parse(data.server_time)||Date.now();
-  for(const button of data.buttons||[]){
+  for(const button of sosButtons(data)){
     const old=SOS_SEEN.get(button.button_id), when=Date.parse(button.last_press_at);
     if(old&&button.press_count>old.count&&button.last_press_at!==old.at&&Number.isFinite(when)&&
        server-when>=-60000&&server-when<=30000&&data.buttons_query?.ok&&data.base?.connected&&!data.client_error){
@@ -1494,11 +1500,19 @@ function acceptLoRa(data){
         document.querySelectorAll('[data-sos-button]').forEach(row=>{
           if(row.dataset.sosButton===id){row.classList.remove('sos-received');row.querySelectorAll('.sos-new-label').forEach(el=>el.remove());}
         });
+        paintSOSNotice(LORA_VIEW);
       },1300);
     }
     SOS_SEEN.set(button.button_id,{count:button.press_count,at:button.last_press_at});
   }
   LORA_VIEW=data;
+  paintSOSNotice(data);
+  paintSOSConfig();
+  const batteryPanelElement=$('#accessoryBatteryPanel');
+  if(batteryPanelElement){
+    const signature=JSON.stringify([LANG,data.client_error,data.nodes,data.sensors,data.buttons]);
+    if(batteryPanelElement.dataset.signature!==signature){batteryPanelElement.innerHTML=batteryPanel(data);batteryPanelElement.dataset.signature=signature;}
+  }
   const panel=$('#loraStatusPanel');
   if(panel)panel.innerHTML=loraPanel(data);
   const sos=$('#sosStatusPanel');
@@ -1567,7 +1581,7 @@ async function renderDevices(){
     <button class="back-btn" onclick="go('availability')">${loraWord('配件在線狀態及離線報表','Accessory connectivity and outage report')} →</button>
     <span class="sub">${loraWord('Base 連接、感應器讀取及最後更新時間','Base connection, sensor reads and last update times')}</span>
   </div>
-  ${sosPanelShell()}
+  ${batteryPanelShell()}
   ${loraPanelShell()}
   <div class="panel" style="margin-bottom:14px;overflow-x:auto">
     <table class="dev" id="devTbl" style="min-width:850px">

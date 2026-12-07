@@ -1,5 +1,27 @@
 # 更新記錄 / Changelog
 
+## v1.0.4 — 2026-12-07
+
+### 香港繁體中文
+
+- 接收 mesh 2.0.0 的 `battery_mv`、`usb_power`、`battery_age_s`，獨立保留電池接收時間；不虛構百分比、充電狀態或新量度。
+- 設備狀態新增 Node／Relay 供電清單；同一 Node 的水位、流量及 SOS 用途合併顯示。手機版使用直排資料卡。
+- 把 SOS 從總覽及設備狀態移至獨立頁；保留實體放開復位、短按推送及近期紀錄，新增跨頁精簡觸發提示。
+- 新增管理員的平臺 SOS 顯示選擇，未選擇的輸入不觸發 SOS 顯示。沒有設備參數寫入。
+- 配件連線報表新增目前電壓詳情入口；原有離線、恢復和匯出語意不變。
+- 77 項後端測試、三組隔離瀏覽器回歸通過，涵蓋空值、真實零值、時間、舊回報、選擇權限、短按、雙語及手機版。
+- 更新前備份程式及資料庫，只更新 KFBG Web／monitor；保留帳戶、歷史、校準、採集／報表資料及獨立 IoT。Base API 憑證輪換的 KFBG 副本另作私密備份及認證驗證。
+
+### English
+
+- Accepts mesh 2.0.0 battery voltage, USB presence and independent receive age without inventing SOC, charging state or fresh measurements.
+- Adds Node/Relay power inventory, grouped multifunction use and responsive mobile cards.
+- Moves SOS to a dedicated page, retaining release-to-standby, short-tap events and recent history, with a compact cross-page notice.
+- Adds administrator-controlled platform-only SOS input selection; unselected inputs do not appear as SOS. No device-setting writes.
+- Adds current voltage details to connectivity inventory while preserving outage/recovery and export semantics.
+- Passes 77 backend tests and three isolated browser regression suites, including missing/zero values, timestamps, old reports, permissions, short taps, bilingual and mobile checks.
+- Backs up before updating only KFBG web/monitor; retains accounts, history, calibration, collectors/recorder and independent IoT. A rotated supplier credential is separately backed up and validated in the private KFBG copy.
+
 ## v1.0.3 — 2026-12-04
 
 ### 香港繁體中文

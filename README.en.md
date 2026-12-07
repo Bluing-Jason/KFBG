@@ -1,8 +1,8 @@
 # KFBG Reservoir Monitoring
 
-Version **v1.0.3** · [香港繁體中文](README.md)
+Version **v1.0.4** · [香港繁體中文](README.md)
 
-Source snapshot of the test platform, LoRa API monitor, measurement collector and accessory connectivity recorder. Publishing this repository does not deploy changes to an existing installation.
+Production source for https://kfbg.bluing.tech/, its read-only LoRa monitor, measurement collector and connectivity recorder. The test installation is retired. Publishing and deployment are validated separately.
 
 ## Features
 
@@ -57,3 +57,12 @@ Browser tests use mocked endpoints and never connect to Base. Set `BROWSER_EXECU
 ## Release scope
 
 `v1.0.3` retains the v1.0.1 functional baseline and v1.0.2 production support, uses a direct Base-to-production connection and retires test receivers. Token synchronization is a per-installation operation; token values are never part of a release. See [CHANGELOG.md](CHANGELOG.md). `SOURCE_MANIFEST.json` records release source SHA-256 hashes. `VERSION` and the Git tag identify the release.
+
+## v1.0.4 battery and SOS
+
+- Device Health displays measured Node/Relay voltage, USB presence and receive time (`observed_at - battery_age_s`). Never infers charge percentage or charging; null is not zero.
+- Unknown timestamps are labelled. Reports older than one hour plus three minutes, or during stale monitoring / failed node queries / Base loss, remain last-known values. Existing conservative node connectivity policies are retained.
+- SOS has its own page; no large SOS panel remains on Overview or Device Health. A compact cross-page notice appears on activation; release restores standby.
+- Administrators select SOS input IDs in platform-only `meta.sos_button_ids`; new unselected inputs are not implicitly SOS. Upgrade initializes the existing button inventory once and preserves later selections.
+- Connectivity reporting and exports retain their existing meaning. Voltage links show current power details; no historical voltage trend is added.
+- Update/restart only KFBG web and monitor. Leave collector, recorder, field Console/USB/tunnels, IoT and device parameters untouched. If a supplier update rotated the API token, back up and synchronize only the KFBG root-only credential copy over encrypted SSH; never commit it.

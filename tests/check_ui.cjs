@@ -27,7 +27,7 @@ let failStatus=false,writes=[],queries=[],exportRequests=[];
    const url=new URL(route.request().url()),req=route.request();
    if(url.origin!==site)return route.abort();
    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(root,'platform/static/app.html'),'utf8')});
-   if(url.pathname.startsWith('/static/availability.'))return route.fulfill({contentType:url.pathname.endsWith('.js')?'text/javascript':'text/css',body:fs.readFileSync(path.join(root,'platform',url.pathname),'utf8')});
+   if(url.pathname.startsWith('/static/availability.')||url.pathname.startsWith('/static/accessories.'))return route.fulfill({contentType:url.pathname.endsWith('.js')?'text/javascript':'text/css',body:fs.readFileSync(path.join(root,'platform',url.pathname),'utf8')});
    if(url.pathname==='/api/v1/availability/status')return failStatus?route.abort():route.fulfill({json:status});
    if(url.pathname==='/api/v1/availability/report'){queries.push(url.search);return route.fulfill({json:report});}
    if(url.pathname.endsWith('/policy')){writes.push({url:url.pathname,data:req.postDataJSON()});return route.fulfill({json:{ok:true}});}

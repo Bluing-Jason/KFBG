@@ -15,7 +15,7 @@ let data={enabled:true,poll_seconds:5,server_time:now,monitor:{online:true,check
   {sensor_id:'sensor-flow',name:'node_1_Water meter',model:'water_meter',node_alias:'node_1',state:'stale',last_success_at:yesterday,last_failure_at:null},
   {sensor_id:'sensor-level',name:'node_2',model:'ultrasonic_level',node_alias:'node_2',state:'failed',last_success_at:yesterday,last_failure_at:now,failure_reason:'timeout'}],
  buttons_query:{ok:true,error:null},buttons:[{button_id:'button-node-1',name:'node_1',node_alias:'node_1',node_num:1,contact:'normally_open',mode:'momentary',
- state:'released',last_reported_state:'released',available:true,contact_recent:true,press_count:447,last_press_at:now,last_changed_at:now,last_contact_at:now,
+ sos_enabled:true,state:'released',last_reported_state:'released',available:true,contact_recent:true,press_count:447,last_press_at:now,last_changed_at:now,last_contact_at:now,
  events:Array.from({length:20},(_,i)=>({at:new Date(Date.now()-i*1000).toISOString(),presses:i===0?2:1}))}]};
 let requests=0,failStatus=false;const methods=[];
 function assert(value,message){if(!value)throw new Error(message);}
@@ -38,7 +38,8 @@ function assert(value,message){if(!value)throw new Error(message);}
    const url=new URL(route.request().url());methods.push(route.request().method());
    if(url.origin!=='https://kfbg-sos.test')return route.abort();
    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:html});
-   if(url.pathname.startsWith('/static/availability.'))return route.fulfill({contentType:url.pathname.endsWith('.js')?'text/javascript':'text/css',body:fs.readFileSync(path.join(root,'platform',url.pathname),'utf8')});
+   if(url.pathname.startsWith('/static/availability.')||url.pathname.startsWith('/static/accessories.'))return route.fulfill({contentType:url.pathname.endsWith('.js')?'text/javascript':'text/css',body:fs.readFileSync(path.join(root,'platform',url.pathname),'utf8')});
+   if(url.pathname==='/api/v1/sos/settings')return route.fulfill({json:{role:'viewer',button_ids:['button-node-1']}});
    if(url.pathname==='/api/v1/lora/status'){
     requests++;return failStatus?route.abort():route.fulfill({contentType:'application/json',body:JSON.stringify(data)});
    }
@@ -46,7 +47,7 @@ function assert(value,message){if(!value)throw new Error(message);}
    return value?route.fulfill({contentType:'application/json',body:JSON.stringify(value)}):route.abort();
   });
   await page.goto('https://kfbg-sos.test/',{waitUntil:'domcontentloaded'});
-  await page.locator('[data-sos-state="released"]').waitFor();
+  await page.evaluate(()=>go('sos'));await page.locator('[data-sos-state="released"]').waitFor();
   assert((await page.locator('[data-sos-count]').innerText())==='447','Wrong physical press count');
   assert(await page.locator('.sos-name').count()===0,'SOS node name is still rendered');
   assert(!(await page.locator('#sosStatusPanel').innerText()).includes('node_1'),'SOS node alias is visible');
@@ -57,8 +58,10 @@ function assert(value,message){if(!value)throw new Error(message);}
   assert(desktopHeight<300,'SOS panel is not compact');
   assert(!(await page.locator('#main').innerText()).includes('API 通道'),'API details visible');
   await page.screenshot({path:path.join(root,'qa/overview-standby-zh.png'),fullPage:true,animations:'disabled'});
+  await page.evaluate(()=>go('overview'));
   assert((await page.locator('.res-card').first().locator('.pct').innerText()).includes('2.460'),'Uncalibrated level does not display metres');
   assert((await page.locator('#trendChart').textContent()).includes('水位 m'),'Trend is not using metre values');
+  await page.evaluate(()=>go('sos'));
   const before=requests;
   data.buttons[0]={...data.buttons[0],state:'pressed',last_reported_state:'pressed',press_count:448,last_press_at:new Date(Date.now()+100).toISOString()};
   await page.clock.runFor(5050);await page.waitForFunction(()=>!LORA_PENDING);
@@ -80,18 +83,20 @@ function assert(value,message){if(!value)throw new Error(message);}
   await page.clock.runFor(1400);
   assert(await page.locator('.sos-new-label').count()===0,'New press marker did not clear');
   await page.evaluate(()=>go('devices'));
-  await page.locator('[data-sos-state="released"]').waitFor();
+  assert(await page.locator('#sosStatusPanel').count()===0,'SOS panel remains on device page');
+  await page.locator('#loraStatusPanel').waitFor();
   assert(await page.locator('#loraStatusPanel .lora-card').count()===2,'Device diagnostics or hidden API card incorrect');
   assert(await page.locator('#gwPill').isVisible(),'Device page lost connection status');
   assert(await page.locator('#loraStatusPanel').evaluate(el=>el.getBoundingClientRect().height)<320,'LoRa panel is not compact');
   await page.screenshot({path:path.join(root,'qa/devices-zh.png'),fullPage:true,animations:'disabled'});
   await page.locator('#langBtn').click();
-  await page.getByText('Standby · released',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Accessory battery & power',exact:true}).waitFor();
   assert(!(await page.locator('#main').innerText()).includes('API connection'),'English API card visible');
   await page.screenshot({path:path.join(root,'qa/devices-en.png'),fullPage:true,animations:'disabled'});
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:path.join(root,'qa/mobile-en.png'),fullPage:true,animations:'disabled'});
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),'Mobile page overflow');
+  await page.evaluate(()=>go('sos'));
   data.buttons[0]={...data.buttons[0],state:'unknown',last_reported_state:'pressed'};data.buttons_query.ok=false;
   await page.evaluate(()=>refreshLoRa());
   assert(await page.locator('[data-sos-state="unknown"]').count()===1,'Lost button connection appears ready');

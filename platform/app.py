@@ -546,7 +546,54 @@ def api_mesh_status(user=Depends(current_user)):
 @app.get("/api/v1/lora/status")
 def api_lora_status(response: Response, user=Depends(current_user)):
     response.headers["Cache-Control"] = "no-store"
-    return lora_status.load_status(LORA_STATUS_PATH)
+    return lora_view()
+
+
+def sos_button_ids():
+    c = db.conn()
+    try:
+        row = c.execute("SELECT v FROM meta WHERE k='sos_button_ids'").fetchone()
+        value = json.loads(row['v']) if row else []
+        return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+    except (ValueError, TypeError):
+        return []
+    finally:
+        c.close()
+
+
+def lora_view():
+    result = lora_status.load_status(LORA_STATUS_PATH)
+    selected = set(sos_button_ids())
+    for button in result['buttons']:
+        button['sos_enabled'] = button['button_id'] in selected
+    return result
+
+
+@app.get('/api/v1/sos/settings')
+def api_sos_settings(response: Response, user=Depends(current_user)):
+    response.headers['Cache-Control'] = 'no-store'
+    return {'button_ids': sos_button_ids(), 'role': get_role(user)}
+
+
+@app.put('/api/v1/sos/settings')
+async def api_sos_settings_save(request: Request, user=Depends(current_user)):
+    require_admin(user)
+    body = await request.json()
+    ids = body.get('button_ids') if isinstance(body, dict) else None
+    if (not isinstance(ids, list) or len(ids) > 200 or
+            any(not isinstance(v, str) or not 1 <= len(v) <= 120 for v in ids) or len(set(ids)) != len(ids)):
+        raise HTTPException(400, 'button_ids must be a unique list of button IDs')
+    known = {b['button_id'] for b in lora_status.load_status(LORA_STATUS_PATH)['buttons']} | set(sos_button_ids())
+    if set(ids) - known:
+        raise HTTPException(400, 'unknown button ID')
+    c = db.conn()
+    try:
+        c.execute("INSERT OR REPLACE INTO meta(k,v) VALUES('sos_button_ids',?)", (json.dumps(sorted(ids)),))
+        audit(c, user, 'sos_display_selection', json.dumps(sorted(ids)))
+        c.commit()
+    finally:
+        c.close()
+    return {'ok': True, 'button_ids': sorted(ids)}
 
 
 @app.get("/api/v1/lora/events")
@@ -565,7 +612,7 @@ async def api_lora_events(request: Request, user=Depends(current_user)):
             now = time.monotonic()
             # A periodic snapshot also expires stale health if the monitor stops.
             if current != revision or now - sent >= 5:
-                data = lora_status.load_status(LORA_STATUS_PATH)
+                data = lora_view()
                 yield "event: lora.status\ndata: " + json.dumps(data, ensure_ascii=False, allow_nan=False) + "\n\n"
                 revision, sent = current, now
             await asyncio.sleep(.25)
@@ -582,6 +629,10 @@ def api_availability_status(response: Response, user=Depends(current_user)):
     except (OSError, availability.sqlite3.Error):
         raise HTTPException(503, 'connectivity monitoring is not ready')
     result['role'] = get_role(user)
+    nodes = {"node:" + str(n['node_num']): n for n in lora_status.load_status(LORA_STATUS_PATH)['nodes']}
+    for row in result['devices']:
+        if row['key'] in nodes:
+            row['battery'] = nodes[row['key']]
     return result
 
 

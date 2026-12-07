@@ -111,6 +111,32 @@ class StatusTests(unittest.TestCase):
 
 
 class APITests(unittest.TestCase):
+    def test_sos_selection_requires_admin_and_changes_display_only(self):
+        import asyncio
+        import httpx
+        from unittest.mock import patch
+        from test_sos import with_button
+        self.snapshot.write_text(json.dumps(with_button()), encoding='utf-8')
+        async def check():
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app.app), base_url='http://test') as client:
+                self.assertEqual((await client.put('/api/v1/sos/settings',json={'button_ids':[]})).status_code,401)
+                client.cookies.set('kfbg_session',self.app.make_token('viewer@example.invalid'))
+                self.assertEqual((await client.put('/api/v1/sos/settings',json={'button_ids':[]})).status_code,403)
+                with patch.object(self.app,'get_role',return_value='admin'):
+                    for ids in [['not-a-button'],['button-node-1','button-node-1'],[True],None]:
+                        self.assertEqual((await client.put('/api/v1/sos/settings',json={'button_ids':ids})).status_code,400)
+                    r=await client.put('/api/v1/sos/settings',json={'button_ids':['button-node-1']})
+                    self.assertEqual(r.status_code,200)
+                    self.assertEqual((await client.get('/api/v1/sos/settings')).json()['button_ids'],['button-node-1'])
+                    self.assertTrue((await client.get('/api/v1/lora/status')).json()['buttons'][0]['sos_enabled'])
+                    # A new button is not implicitly designated as SOS.
+                    x=with_button();new=dict(x['endpoints']['buttons']['data'][0],button_id='new-input')
+                    x['endpoints']['buttons']['data'].append(new);self.snapshot.write_text(json.dumps(x),encoding='utf8')
+                    self.assertFalse((await client.get('/api/v1/lora/status')).json()['buttons'][1]['sos_enabled'])
+                    self.assertEqual((await client.put('/api/v1/sos/settings',json={'button_ids':[]})).status_code,200)
+                    self.assertFalse((await client.get('/api/v1/lora/status')).json()['buttons'][0]['sos_enabled'])
+        asyncio.run(check())
+
     @classmethod
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory()

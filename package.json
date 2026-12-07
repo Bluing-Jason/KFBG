@@ -1,9 +1,9 @@
 {
   "name": "kfbg-water-monitoring",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "scripts": {
-    "test:ui": "node tests/check_ui.cjs && node tests/check_legacy_ui.cjs"
+    "test:ui": "node tests/check_ui.cjs && node tests/check_legacy_ui.cjs && node tests/check_accessories_ui.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

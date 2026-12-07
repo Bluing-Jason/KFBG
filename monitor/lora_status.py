@@ -7,6 +7,36 @@ from pathlib import Path
 POLL_SECONDS = 5
 MONITOR_STALE_SECONDS = 30
 SAMPLE_STALE_SECONDS = 900
+BATTERY_STALE_SECONDS = 3780  # Same conservative one-hour + grace display as IoT.
+
+
+def battery_fields(item):
+    """Measured voltage and USB presence; neither SOC nor charging is inferred."""
+    mv, usb = item.get("battery_mv"), item.get("usb_power")
+    mv = mv if isinstance(mv, int) and not isinstance(mv, bool) and 0 <= mv <= 32767 else None
+    usb = usb if isinstance(usb, bool) else None
+    observed, age = parse_time(item.get("observed_at")), item.get("battery_age_s")
+    received = None
+    if observed and isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 31536000:
+        try:
+            received = stamp(observed - timedelta(seconds=age))
+        except (OverflowError, ValueError):
+            pass
+    return {"battery_mv": mv, "usb_power": usb, "battery_received_at": received}
+
+
+def public_battery(item, now, available):
+    fields = battery_fields({**item, "observed_at": None})
+    at = parse_time(item.get("battery_received_at"))
+    fields["battery_received_at"] = stamp(at) if at else None
+    age = (now - at).total_seconds() if at else None
+    if age is not None and age < -5:
+        fields.update(battery_mv=None, usb_power=None, battery_received_at=None)
+    measured = fields["battery_mv"] is not None or fields["usb_power"] is not None
+    fields["battery_state"] = ("missing" if not measured else "time_unknown" if at is None
+                               else "reported" if available and -5 <= age <= BATTERY_STALE_SECONDS
+                               else "last_known")
+    return fields
 
 
 def stamp(value=None):
@@ -90,7 +120,7 @@ def sanitize(endpoint, data):
             result.append({"node_num": number(item.get("node_num")), "alias": text(item.get("alias")),
                            "role": item.get("role") if item.get("role") in ("node", "relay") else None,
                            "last_heard_at": heard, "snr_db": number(item.get("snr_db")),
-                           "hops_away": number(item.get("hops_away"))})
+                           "hops_away": number(item.get("hops_away")), **battery_fields(item)})
         else:
             raise ValueError("unknown endpoint")
     return result
@@ -138,8 +168,21 @@ def public_status(snapshot, now=None):
               "buttons_query": {"ok": fresh and buttons.get("ok") is True,
                                 "error": text(buttons.get("error")),
                                 "last_success_at": clean_time(buttons.get("last_success_at"))},
-              "sensors": [], "buttons": []}
+              "nodes_query": {"ok": fresh and nodes.get("ok") is True},
+              "sensors": [], "buttons": [], "nodes": []}
     node_map = {n.get("node_num"): n for n in (nodes.get("data") or []) if isinstance(n, dict)}
+    for n in node_map.values():
+        heard = parse_time(n.get("last_heard_at"))
+        heard_age = (now - heard).total_seconds() if heard else None
+        available = connected and nodes.get("ok") is True
+        recent = available and heard_age is not None and -5 <= heard_age <= SAMPLE_STALE_SECONDS
+        result["nodes"].append({
+            "node_num": number(n.get("node_num")), "alias": text(n.get("alias")),
+            "role": n.get("role") if n.get("role") in ("node", "relay") else None,
+            "last_heard_at": clean_time(n.get("last_heard_at")),
+            "connection_state": "online" if recent else "unknown",
+            "snr_db": number(n.get("snr_db")), "hops_away": number(n.get("hops_away")),
+            **public_battery(n, now, available)})
     for button in buttons.get("data") or []:
         if not isinstance(button, dict):
             continue
